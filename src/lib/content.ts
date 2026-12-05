@@ -90,7 +90,8 @@ export type Answer = {
   /** A short conversational answer the model wrote from retrieved items. */
   reply?: string;
   /** What the vector search found for this question, most similar first. */
-  retrieval?: { title: string; kind: 'policy' | 'care' | 'stage'; similarity: number }[];
+  retrieval?: { title: string; kind: 'policy' | 'care' | 'stage' | 'manual'; similarity: number }[];
+  excerpts?: { title: string; page: number; text: string }[];
   regional?: RegionalAnswer;
   careMatches?: CareMatch[];
 };

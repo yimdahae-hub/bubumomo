@@ -1,7 +1,7 @@
 import { regionalCatalogCheckedOn } from '@/data/regional-foster-support';
 import { careCardMatch, searchCare } from '@/lib/care-search';
 import { ages, type Answer, type FinderAnswer, type RegionalAnswer } from '@/lib/content';
-import { knowledgeCareMatch } from '@/lib/knowledge';
+import { knowledgeCareMatch, manualExcerpt } from '@/lib/knowledge';
 import { aiConfigured, answerFromKnowledge, embedTexts, embeddingModel, planQuestion, type ChatTurn, type QuestionPlan } from '@/lib/policy-ai';
 import { policySources, referenceAnswer, searchPolicy, sourceCitation } from '@/lib/policy-search';
 import { loadRegionalSupport, regionalBokjiroSearch, regionalProgramSource } from '@/lib/regional-welfare';
@@ -31,7 +31,7 @@ async function retrieve(question: string, history: ChatTurn[]) {
   if (!aiConfigured() || !vectorStoreConfigured()) return undefined;
   try {
     const query = [history.at(-1)?.question, question].filter(Boolean).join('\n');
-    return await searchKnowledge(query, { embed: embedTexts, model: embeddingModel(), limit: 8, run: options.run });
+    return await searchKnowledge(query, { embed: embedTexts, model: embeddingModel(), limit: 9, run: options.run });
   } catch (error) {
     console.warn('Wefam knowledge search unavailable', error instanceof Error ? error.message.slice(0, 80) : '');
   }
@@ -70,12 +70,15 @@ export async function answerQuestion(question: string, history: ChatTurn[] = [])
   const careMatches = [...new Map([...planned, ...(grounded || plan?.topic === 'policy' ? [] : keywordCare?.matches ?? [])].map((match) => [match.href, match])).values()].slice(0, 3);
   const retrieval = hits?.map(({ doc, similarity }) => ({ title: doc.title, kind: doc.kind, similarity: Math.round(similarity * 1000) / 1000 }));
 
+  const excerpts = plan?.careIds?.flatMap((id) => manualExcerpt(id) ?? []).slice(0, 3) ?? [];
+  const quoted = excerpts.length ? { excerpts } : {};
+
   // A grounded care or small-talk answer needs no policy cards: the reply and its care links are the whole answer.
   if (grounded && plan && !wantsPolicy && !region) {
     return {
-      status: careMatches.length ? 'answered' : 'insufficient', mode: 'ai', claims: [], checks: [], inquiry: '',
+      status: careMatches.length || excerpts.length ? 'answered' : 'insufficient', mode: 'ai', claims: [], checks: [], inquiry: '',
       reply: plan.reply ?? (careMatches.length ? '질문과 가까운 육아길잡이를 찾았어요. 아래 내용을 살펴보세요.' : '검토한 자료에서 관련 내용을 찾지 못했어요. 가정위탁 제도나 아이 돌봄에 대해 물어봐 주세요.'),
-      ...(careMatches.length ? { careMatches } : {}), retrieval,
+      ...(careMatches.length ? { careMatches } : {}), ...quoted, retrieval,
     };
   }
 
@@ -99,6 +102,7 @@ export async function answerQuestion(question: string, history: ChatTurn[] = [])
     inquiry: plan.inquiry || reference.inquiry,
     ...(plan.reply ? { reply: plan.reply } : {}),
     ...(retrieval ? { retrieval } : {}),
+    ...quoted,
   } : reference;
 
   const [regional, welfare] = await Promise.all([

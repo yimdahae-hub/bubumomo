@@ -8,6 +8,7 @@ export type KnowledgeHit = { doc: KnowledgeDoc; similarity: number };
 
 export const embeddingDimensions = 1536;
 const table = 'wefam_knowledge';
+const batchSize = 64;
 const vector = (values: number[]) => `[${values.join(',')}]`;
 const hashOf = (doc: KnowledgeDoc, model: string) => createHash('sha256').update(`${model}\n${doc.text}`).digest('hex');
 
@@ -44,14 +45,19 @@ async function syncKnowledge(run: QueryRunner, embed: Embedder, model: string) {
   if (removed.length) await run(`DELETE FROM ${table} WHERE id = ANY($1::text[])`, [removed]);
   if (!stale.length) return;
 
-  const embeddings = await embed(stale.map((doc) => doc.text));
-  if (embeddings.length !== stale.length || embeddings.some((item) => item.length !== embeddingDimensions)) throw new Error('embedding shape');
-  for (const [index, doc] of stale.entries()) {
+  // The manual adds a few hundred passages, so embed and store in batches rather than one request per row.
+  for (let start = 0; start < stale.length; start += batchSize) {
+    const batch = stale.slice(start, start + batchSize);
+    const embeddings = await embed(batch.map((doc) => doc.text));
+    if (embeddings.length !== batch.length || embeddings.some((item) => item.length !== embeddingDimensions)) throw new Error('embedding shape');
     await run(
-      `INSERT INTO ${table} (id, kind, title, body, embedding, embedding_hash) VALUES ($1, $2, $3, $4, $5::vector, $6)
+      `INSERT INTO ${table} (id, kind, title, body, embedding, embedding_hash)
+       SELECT item.id, item.kind, item.title, item.body, item.embedding::vector, item.hash
+       FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[]) AS item(id, kind, title, body, embedding, hash)
        ON CONFLICT (id) DO UPDATE SET kind = EXCLUDED.kind, title = EXCLUDED.title, body = EXCLUDED.body,
          embedding = EXCLUDED.embedding, embedding_hash = EXCLUDED.embedding_hash, updated_at = now()`,
-      [doc.id, doc.kind, doc.title, doc.text, vector(embeddings[index]), hashOf(doc, model)],
+      [batch.map((doc) => doc.id), batch.map((doc) => doc.kind), batch.map((doc) => doc.title), batch.map((doc) => doc.text),
+        embeddings.map(vector), batch.map((doc) => hashOf(doc, model))],
     );
   }
 }
@@ -69,10 +75,14 @@ export async function searchKnowledge(query: string, options: { embed: Embedder;
 
   const [queryEmbedding] = await options.embed([query]);
   if (queryEmbedding?.length !== embeddingDimensions) throw new Error('embedding shape');
-  const rows = await run(
-    `SELECT id, 1 - (embedding <=> $1::vector) AS similarity FROM ${table} ORDER BY embedding <=> $1::vector LIMIT $2`,
-    [vector(queryEmbedding), options.limit ?? 8],
+  // Two lanes, so the long manual cannot crowd the short reviewed cards out of the results.
+  const limit = options.limit ?? 8;
+  const lane = (operator: '=' | '<>', count: number) => run(
+    `SELECT id, 1 - (embedding <=> $1::vector) AS similarity FROM ${table} WHERE kind ${operator} 'manual' ORDER BY embedding <=> $1::vector LIMIT $2`,
+    [vector(queryEmbedding), count],
   );
+  const [reviewed, manual] = await Promise.all([lane('<>', Math.ceil(limit * 0.6)), lane('=', Math.floor(limit * 0.5))]);
+  const rows = [...reviewed, ...manual].sort((left, right) => Number(right.similarity) - Number(left.similarity));
   return rows.flatMap((row) => {
     const doc = knowledgeById.get(String(row.id));
     return doc ? [{ doc, similarity: Number(row.similarity) }] : [];

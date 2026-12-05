@@ -1,17 +1,21 @@
 import { careCards } from '@/data/care-cards';
+import manualChunks from '@/data/manual-chunks.json';
+import { manualSource } from '@/lib/manual-source';
 import { developmentStages } from '@/data/development-guides';
 import { ages, type CareMatch } from '@/lib/content';
 import { careCardMatch } from '@/lib/care-search';
 import { policySources } from '@/lib/policy-search';
 
-export type KnowledgeKind = 'policy' | 'care' | 'stage';
+export type KnowledgeKind = 'policy' | 'care' | 'stage' | 'manual';
 export type KnowledgeDoc = { id: string; kind: KnowledgeKind; title: string; text: string };
+
+const manualExcerpts = new Map<string, { title: string; page: number; text: string }>();
 
 const ageLabel = (id: string) => ages.find((age) => age.id === id)?.label ?? '';
 const stageHref = (age: string, stage: string) => `/care?age=${age}&stage=${stage}#${age}-stage-detail`;
 const stageMatches = new Map<string, CareMatch>();
 
-/** Every reviewed item the app can show, written as one searchable text each. One item is one retrieval unit, so nothing is chunked. */
+/** Every item the app can answer from, written as one searchable text each. Reviewed cards are one unit each; the manual is cut into page-numbered passages. */
 export const knowledgeDocs: readonly KnowledgeDoc[] = [
   ...policySources.map((source): KnowledgeDoc => ({
     id: `policy:${source.id}`, kind: 'policy', title: `${source.title} · ${source.section}`,
@@ -29,6 +33,15 @@ export const knowledgeDocs: readonly KnowledgeDoc[] = [
       text: `아이 발달과 돌봄. ${stage.label}. ${stage.title}\n몸과 움직임: ${stage.behavior.join(' ')}\n소통: ${stage.communication.join(' ')}${'emotions' in stage && stage.emotions ? `\n감정: ${stage.emotions.join(' ')}` : ''}\n이렇게 해보세요: ${stage.activity.join(' ')}`,
     };
   })),
+  ...manualChunks.map((chunk): KnowledgeDoc => {
+    const id = `manual:${chunk.id}`;
+    const title = chunk.section.replace(/^(?:\d{2}|[Ⅰ-Ⅶ]|부록 \d+)\s+/u, '');
+    manualExcerpts.set(id, { title, page: chunk.page, text: chunk.text });
+    return {
+      id, kind: 'manual', title: `${title} · 매뉴얼 ${chunk.page}쪽`,
+      text: `${manualSource.agency} ${manualSource.title} 원문 발췌. ${chunk.chapter} · ${title} (${chunk.page}쪽)\n${chunk.text}`,
+    };
+  }),
 ];
 
 export const knowledgeById = new Map(knowledgeDocs.map((doc) => [doc.id, doc]));
@@ -36,4 +49,9 @@ export const knowledgeById = new Map(knowledgeDocs.map((doc) => [doc.id, doc]));
 /** Turns a retrieved care card or development stage into the link card the answer shows. */
 export function knowledgeCareMatch(id: string): CareMatch | undefined {
   return id.startsWith('care:') ? careCardMatch(id.slice(5)) : stageMatches.get(id);
+}
+
+/** The verbatim manual passage behind a retrieved id, for showing next to an answer with its page number. */
+export function manualExcerpt(id: string) {
+  return manualExcerpts.get(id);
 }

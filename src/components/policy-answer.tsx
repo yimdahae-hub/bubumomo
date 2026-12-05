@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, BookOpenCheck, Check, ChevronDown, Clipboard, ExternalLink, FileText, Landmark, MapPin, MessageCircleHeart, Search, Sparkles } from 'lucide-react';
 import { bokjiro, officialGuide, type Answer } from '@/lib/content';
+import { manualSource } from '@/lib/manual-source';
 
-const kindLabels = { policy: '제도 자료', care: '육아 카드', stage: '발달 안내' };
+const kindLabels = { policy: '제도 자료', care: '육아 카드', stage: '발달 안내', manual: '매뉴얼 원문' };
 
 export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest?: boolean }) {
   const heading = useId();
@@ -151,6 +152,18 @@ export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest
             </ol>
           </div>
         </details>
+      )}
+      {answer.excerpts && answer.excerpts.length > 0 && (
+        <article className="result-card">
+          <h3><FileText size={18} aria-hidden="true" /> 공식 문서 원문 발췌</h3>
+          <p className="answer-note">{manualSource.agency} 「{manualSource.title}」({manualSource.edition})에서 그대로 옮긴 부분이에요. 센터 직원용 문서라 표현이 딱딱할 수 있고, 법령이나 지침이 바뀌면 바뀐 내용이 우선해요.</p>
+          {answer.excerpts.map(({ title, page, text }) => (
+            <details className="excerpt" key={`${page}-${text.slice(0, 12)}`}>
+              <summary>{title} <span className="excerpt-page">{page}쪽</span></summary>
+              <p className="excerpt-text">{text}</p>
+            </details>
+          ))}
+        </article>
       )}
       {answer.retrieval && answer.retrieval.length > 0 && (
         <details className="answer-reference">

@@ -373,3 +373,8 @@ main:focus, .results:focus { outline: 0; }
 .retrieval-list li { display: grid; grid-template-columns: auto 1fr auto; gap: .55rem; align-items: baseline; font-size: .88rem; }
 .retrieval-kind { padding: .08rem .45rem; border-radius: 6px; background: #f6e4d8; color: var(--accent-dark); font-size: .76rem; font-weight: 740; white-space: nowrap; }
 .retrieval-score { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.excerpt { border-top: 1px solid var(--line, #eadfd6); padding: .6rem 0; }
+.excerpt summary { cursor: pointer; font-weight: 700; display: flex; gap: .5rem; align-items: baseline; justify-content: space-between; }
+.excerpt-page { color: var(--muted); font-size: .85rem; font-weight: 500; white-space: nowrap; }
+.excerpt-text { margin: .55rem 0 0; white-space: pre-wrap; font-size: .9rem; line-height: 1.6; color: var(--ink-soft, inherit); overflow-wrap: anywhere; }

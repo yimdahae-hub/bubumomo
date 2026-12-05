@@ -3,7 +3,7 @@ import { answerQuestion } from '@/lib/answer';
 import type { ChatTurn } from '@/lib/policy-ai';
 
 export const runtime = 'nodejs';
-export const maxDuration = 25;
+export const maxDuration = 60;
 
 const markers = /[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b0\d{1,2}[- .]?\d{3,4}[- .]?\d{4}\b|\b\d{6}[- ]?[1-8]\d{6}\b|(?:실명|아동 이름|아이 이름|생년월일|주소|보호 사유)\s*(?:은|는|:)\s*\S+/iu;
 const requestWindows = new Map<string, { count: number; expires: number }>();
