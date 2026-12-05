@@ -1,0 +1,122 @@
+[
+  {
+    "id": "foster-application",
+    "agency": "아동권리보장원",
+    "title": "가정위탁 안내 및 절차",
+    "url": "https://www.ncrc.or.kr/ncrc/cm/cntnts/cntntsView.do?cntntsId=1247&mi=1280",
+    "section": "위탁가정 신청절차",
+    "region": "전국",
+    "checkedOn": "2026-11-29",
+    "effectiveOn": null,
+    "keywords": ["가정위탁 신청", "위탁가정 신청", "위탁부모 신청", "가정위탁을 신청", "위탁부모가 되려면", "어디에 문의", "신청 절차", "지원 신청", "어떻게 신청", "행정복지센터", "신청 접수", "자격 확인", "가정 조사"],
+    "summary": "위탁가정을 희망하는 사람은 시·군·구(읍·면·동) 또는 가정위탁지원센터에 신청할 수 있습니다. 신청 뒤에는 자격 확인과 가정 조사, 위탁부모 양성교육 등의 절차가 이어집니다."
+  },
+  {
+    "id": "foster-contact",
+    "agency": "아동권리보장원",
+    "title": "가정위탁 안내 및 절차",
+    "url": "https://www.ncrc.or.kr/ncrc/cm/cntnts/cntntsView.do?cntntsId=1247&mi=1280",
+    "section": "가정위탁 상담·신청 문의",
+    "region": "전국",
+    "checkedOn": "2026-11-29",
+    "effectiveOn": null,
+    "keywords": ["지원센터", "어디에 문의", "문의처", "전화번호", "상담 전화", "대표번호", "센터 위치", "지역 센터", "지역가정위탁지원센터"],
+    "summary": "가정위탁 상담과 신청 문의는 대표번호 1577-1406으로 할 수 있습니다. 아동권리보장원 안내에는 지역별 가정위탁지원센터 연락처가 나와 있습니다."
+  },
+  {
+    "id": "foster-definition",
+    "agency": "아동권리보장원",
+    "title": "위탁가정 모집",
+    "url": "https://www.ncrc.or.kr/ncrc/cm/cntnts/cntntsView.do?cntntsId=1555&mi=1591",
+    "section": "가정위탁의 개념과 보호 유형",
+    "region": "전국",
+    "checkedOn": "2026-11-29",
+    "effectiveOn": null,
+    "keywords": ["가정위탁이란", "가정위탁이 뭐", "가정위탁 뜻", "가정위탁 제도", "가정위탁 유형", "일반가정위탁", "일시가정위탁", "전문가정위탁", "위탁 유형", "입양과 차이", "입양이랑"],
+    "summary": "가정위탁은 보호가 필요한 아동이 일정 기간 자격을 갖춘 가정에서 보호와 돌봄을 받을 수 있게 하는 제도입니다. 공식 안내는 일시가정위탁, 전문가정위탁, 일반가정위탁으로 구분합니다."
+  },
+  {
+    "id": "foster-family-return-principle",
+    "agency": "아동권리보장원",
+    "title": "가정위탁 FAQ",
+    "url": "https://dayforchild.ncrc.or.kr/sub3_7.php",
+    "section": "가정위탁과 입양의 차이",
+    "region": "전국",
+    "checkedOn": "2026-11-29",
+    "effectiveOn": null,
+    "keywords": ["원가정 복귀", "가정 복귀", "원래 가정", "가정위탁과 입양", "입양과 차이"],
+    "summary": "가정위탁은 보호가 필요한 아이를 일정 기간 돌보며 아이의 원가정 복귀를 원칙으로 하는 제도입니다. 입양은 법적인 부모·자녀 관계를 형성하는 별도의 제도입니다."
+  },
+  {
+    "id": "foster-family-return-process",
+    "agency": "국가법령정보센터",
+    "title": "아동복지법 제16조",
+    "url": "https://www.law.go.kr/법령/아동복지법/제16조",
+    "section": "보호대상아동의 가정 복귀 신청 및 결정",
+    "region": "전국",
+    "checkedOn": "2026-11-29",
+    "effectiveOn": "2026-10-02",
+    "keywords": ["복귀 결정", "가정 복귀 신청", "친부모가 데려가", "친권자", "후견인", "복귀 절차"],
+    "summary": "친권자나 후견인 등은 관할 지방자치단체에 아동의 가정 복귀를 신청할 수 있습니다. 지자체는 관계 기관 등의 의견을 들은 후, 복귀가 아이의 복리에 반하지 않는다고 판단하면 가정으로 복귀시킬 수 있습니다."
+  },
+  {
+    "id": "foster-procedure-documents",
+    "agency": "아동권리보장원",
+    "title": "가정위탁사업 추진체계",
+    "url": "https://ncrc.or.kr/ncrc/cm/cntnts/cntntsView.do?cntntsId=1058&mi=1031",
+    "section": "위탁보호 희망자의 신청과 서류",
+    "region": "전국",
+    "checkedOn": "2026-11-29",
+    "effectiveOn": null,
+    "keywords": ["가정위탁 신청 서류", "위탁가정 신청 서류", "위탁부모 신청 서류", "위탁보호 신청서", "위탁가정 신청서", "양성교육", "부모 교육", "신청 서식", "위탁부모 서류"],
+    "summary": "가정위탁에 참여하려는 사람을 위한 공식 절차 안내에는 가정위탁보호 신청서와 가정조사 관련 서식 등이 제시됩니다. 본인이 준비할 서류와 센터가 작성하는 서류를 접수 기관에서 구분해 확인할 수 있습니다."
+  },
+  {
+    "id": "foster-center-role",
+    "agency": "아동권리보장원",
+    "title": "자주하는질문 · 가정위탁",
+    "url": "https://www.ncrc.or.kr/ncrc/cm/cntnts/cntntsView.do?cntntsId=1157&mi=1062",
+    "section": "가정위탁지원센터는 어떤 업무를 하나요?",
+    "region": "전국",
+    "checkedOn": "2026-11-29",
+    "effectiveOn": null,
+    "keywords": ["센터 업무", "센터 역할", "지원센터에서", "상담 지원", "사례관리", "자립계획", "원가정 복귀", "위탁부모 교육", "보수교육", "지원센터 역할"],
+    "summary": "가정위탁지원센터는 위탁가정을 찾고 교육하며 위탁아동과 가정의 사례를 살펴 필요한 지원을 연결합니다. 아동의 원가정 복귀와 자립계획 수립도 지원합니다."
+  },
+  {
+    "id": "foster-local-benefits",
+    "agency": "아동권리보장원",
+    "title": "일반위탁가정 모집",
+    "url": "https://ncrc.or.kr/ncrc/pr/nornalprotect.do?mi=1503",
+    "section": "위탁가정 지원혜택",
+    "region": "전국",
+    "checkedOn": "2026-11-29",
+    "effectiveOn": null,
+    "keywords": ["양육보조금", "보조금", "지원금", "양육비", "지원 혜택", "지원제도", "지원 금액", "얼마", "지자체", "지역별", "가정위탁 지원"],
+    "summary": "아동권리보장원은 위탁가정 지원 항목으로 양육보조금 등을 안내하고 있으며, 지원 혜택은 지자체에 따라 다를 수 있다고 설명합니다. 실제 대상과 금액은 관할 지자체나 가정위탁지원센터에서 확인할 사항입니다."
+  },
+  {
+    "id": "foster-guardian-scope",
+    "agency": "국가법령정보센터",
+    "title": "아동복지법 제20조의2",
+    "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1033127145",
+    "section": "제한적 범위의 권한 행사",
+    "region": "전국",
+    "checkedOn": "2026-11-29",
+    "effectiveOn": "2026-10-02",
+    "keywords": ["위탁아동 명의 통장", "아이 통장", "통장", "계좌", "계좌 개설", "은행", "후견", "보호자 권한", "아동 명의", "이동통신", "휴대전화 개통", "입학", "전학", "수술", "입원", "의료 동의"],
+    "summary": "아동복지법 제20조의2는 미성년후견인이 없는 보호대상아동을 가정위탁으로 돌보는 사람이 동의한 경우, 보호조치일부터 기간과 범위를 한정해 후견인 역할을 할 수 있도록 정합니다. 조문에는 계좌 개설, 이동통신서비스, 의료서비스, 입학·전학 등이 포함되며 아동의 의견을 존중해야 합니다. 이 조문에는 은행별 제출 서류 목록이 나와 있지 않습니다."
+  },
+  {
+    "id": "foster-care-supplies",
+    "agency": "복지로",
+    "title": "아동용품구입비 지원",
+    "url": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00005033&wlfareInfoReldBztpCd=01",
+    "section": "복지서비스 상세 · 사업 대상",
+    "region": "전국",
+    "checkedOn": "2026-11-29",
+    "effectiveOn": null,
+    "keywords": ["아동용품구입비", "아동용품", "초기 물품", "물품 비용", "용품 지원", "위기아동 가정보호", "전문가정위탁 지원"],
+    "summary": "복지로는 위기아동 가정보호 및 전문가정위탁 사업에 참여하는 가정이 아동 보호에 필요한 물품을 마련할 수 있도록 아동용품구입비 지원 사업을 안내합니다. 해당 사업 참여 여부와 적용 조건을 확인해야 합니다."
+  }
+]

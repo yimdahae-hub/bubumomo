@@ -1,0 +1,150 @@
+'use client';
+
+import { CalendarDays, Image as ImageIcon, LockKeyhole, MessageSquareText, NotebookPen, Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { dateKey, dateLabel, emptyJournalProfile, groupJournalEntries, monthLabel, type JournalEntry, type JournalProfile } from '@/lib/journal';
+import { loadJournal, loadJournalMonths, loadJournalPage, removeJournalEntry, saveJournalEntry, saveJournalProfile } from '@/lib/journal-storage';
+import { JournalEditor } from './journal-editor';
+import { JournalPhoto } from './journal-photo';
+import { JournalMilestones, JournalProfileCard } from './journal-profile';
+
+type Draft = { date: string; note?: string; entry?: JournalEntry };
+
+export function JournalBoard() {
+  const [profile, setProfile] = useState<JournalProfile>(emptyJournalProfile);
+  const [entries, setEntries] = useState<JournalEntry[]>([]);
+  const [months, setMonths] = useState<string[]>([]);
+  const [month, setMonth] = useState('');
+  const [nextBefore, setNextBefore] = useState<string | null>(null);
+  const [loadingDates, setLoadingDates] = useState(false);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [draft, setDraft] = useState<Draft>();
+  const [pendingDelete, setPendingDelete] = useState<string>();
+  const [deleting, setDeleting] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const today = dateKey();
+  const days = groupJournalEntries(entries);
+  const monthOptions = month && !months.includes(month) ? [...months, month].sort().reverse() : months;
+
+  useEffect(() => {
+    let current = true;
+    loadJournal().then(({ profile, months, page }) => {
+      if (!current) return;
+      setProfile(profile);
+      setMonths(months);
+      setEntries(page.entries);
+      setNextBefore(page.nextBefore);
+      setLoadState('ready');
+    }, () => { if (current) setLoadState('failed'); });
+    return () => { current = false; };
+  }, []);
+
+  async function browseDates(selected: string, before?: string) {
+    setLoadingDates(true);
+    setError('');
+    try {
+      const page = await loadJournalPage(selected, before);
+      setMonth(selected);
+      setNextBefore(page.nextBefore);
+      setEntries((current) => before ? [...current, ...page.entries] : page.entries);
+    } catch {
+      setError('날짜별 기록을 불러오지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      setLoadingDates(false);
+    }
+  }
+
+  async function refreshDates(selected: string) {
+    try {
+      const [updatedMonths, page] = await Promise.all([loadJournalMonths(), loadJournalPage(selected)]);
+      setMonths(updatedMonths);
+      setMonth(selected);
+      setNextBefore(page.nextBefore);
+      setEntries(page.entries);
+    } catch {
+      setError('기록 목록을 갱신하지 못했어요. 월을 다시 선택하거나 화면을 새로고침해 주세요.');
+    }
+  }
+
+  function openDraft(nextDraft: Draft) {
+    setNotice('');
+    setError('');
+    setPendingDelete(undefined);
+    setDraft(nextDraft);
+  }
+
+  async function saveProfile(nextProfile: JournalProfile) {
+    await saveJournalProfile(nextProfile);
+    setProfile(nextProfile);
+    setNotice('아이 정보를 저장했어요.');
+  }
+
+  async function saveEntry(entry: JournalEntry) {
+    await saveJournalEntry(entry);
+    const entryMonth = entry.date.slice(0, 7);
+    const targetMonth = (month || entry.date !== today) ? entryMonth : '';
+    if (targetMonth === month) setEntries((current) => [...current.filter((item) => item.id !== entry.id), entry]);
+    await refreshDates(targetMonth);
+    setNotice(draft?.entry ? '기록을 수정했어요.' : '기록을 저장했어요.');
+    setDraft(undefined);
+  }
+
+  async function deleteEntry(id: string) {
+    setDeleting(true);
+    setError('');
+    setNotice('');
+    try {
+      await removeJournalEntry(id);
+      setEntries((current) => current.filter((entry) => entry.id !== id));
+      await refreshDates(month);
+      setPendingDelete(undefined);
+      setNotice('기록을 지웠어요.');
+    } catch {
+      setError('기록을 지우지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <>
+      <header className="page-heading journal-heading">
+        <div><h1>우리의 기록</h1><p>오늘 함께한 순간을 한 줄이나 사진으로 남겨보세요.</p></div>
+        <button type="button" className="button primary" disabled={loadState !== 'ready' || Boolean(draft) || deleting || loadingDates} onClick={() => openDraft({ date: today })}><Plus size={19} aria-hidden="true" /> 기록 남기기</button>
+      </header>
+      <p className="journal-local"><LockKeyhole size={16} aria-hidden="true" /> 기록과 사진은 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 사라질 수 있어요.</p>
+      {loadState === 'loading' && <p className="dashboard-panel journal-loading" role="status">기록을 불러오는 중이에요.</p>}
+      {loadState === 'failed' && <p className="callout" role="alert">브라우저 저장소를 열지 못했어요. 저장 권한이나 브라우저 설정을 확인해 주세요.</p>}
+      {loadState === 'ready' && <>
+        <div className="journal-overview">
+          <JournalProfileCard profile={profile} today={today} onSave={saveProfile} />
+          {profile.arrival && <JournalMilestones arrival={profile.arrival} today={today} disabled={Boolean(draft) || deleting || loadingDates} onRecord={(date, note) => openDraft({ date, note })} />}
+        </div>
+        {draft && <JournalEditor entry={draft.entry} initialDate={draft.date} initialNote={draft.note} today={today} onSave={saveEntry} onCancel={() => setDraft(undefined)} />}
+        {notice && <p className="journal-notice" role="status">{notice}</p>}
+        {error && <p className="journal-error" role="alert">{error}</p>}
+        <section className="journal-timeline" aria-labelledby="journal-timeline-title" aria-busy={loadingDates}>
+          <div className="section-heading"><h2 id="journal-timeline-title">날짜별 기록</h2><label className="journal-month"><span className="sr-only">기록 월 선택</span><select value={month} disabled={Boolean(draft) || deleting || loadingDates} onChange={(event) => browseDates(event.target.value)}><option value="">전체 기간</option>{monthOptions.map((key) => <option key={key} value={key}>{monthLabel(key)}</option>)}</select></label></div>
+          {days.length === 0 ? <div className="empty-state journal-empty"><NotebookPen size={28} aria-hidden="true" /><h3>{month ? '이 달에 남긴 기록이 없어요' : '아직 남긴 기록이 없어요'}</h3><p>{month ? '다른 달을 선택해 보세요.' : '오늘 처음 해 본 일이나 같이 웃었던 일을 적어보세요.'}</p></div> : days.map(([date, dayEntries]) => (
+            <section key={date} className="journal-day" aria-labelledby={`journal-day-${date}`}>
+              <h3 className="journal-day-label" id={`journal-day-${date}`}><CalendarDays size={18} aria-hidden="true" /> <time dateTime={date}>{dateLabel(date)}</time></h3>
+              {dayEntries.map((entry) => <article className="dashboard-panel journal-entry" key={entry.id}>
+                <div className="journal-entry-main">
+                  <span className={`journal-entry-icon${entry.photo ? ' is-photo' : ''}`}>{entry.photo ? <ImageIcon size={19} aria-hidden="true" /> : <MessageSquareText size={19} aria-hidden="true" />}</span>
+                  <div className="journal-entry-content">{entry.note && <p>{entry.note}</p>}{entry.photo && <JournalPhoto photo={entry.photo} alt="함께한 순간 사진" />}</div>
+                  <div className="journal-entry-actions">
+                    <button className="text-link" type="button" disabled={Boolean(draft) || deleting || loadingDates} onClick={() => openDraft({ date: entry.date, entry })}>수정</button>
+                    <button className="text-link" type="button" disabled={Boolean(draft) || deleting || loadingDates} onClick={() => setPendingDelete(entry.id)}>삭제</button>
+                  </div>
+                </div>
+                {pendingDelete === entry.id && <div className="journal-delete"><p>이 기록을 지울까요?</p><div className="journal-form-actions"><button type="button" className="button outline" disabled={deleting} onClick={() => setPendingDelete(undefined)}>취소</button><button type="button" className="button primary" disabled={deleting} onClick={() => deleteEntry(entry.id)}>기록 삭제</button></div></div>}
+              </article>)}
+            </section>
+          ))}
+          {nextBefore && <div className="journal-more"><button type="button" className="button outline" disabled={loadingDates || Boolean(draft) || deleting} onClick={() => browseDates(month, nextBefore)}>{loadingDates ? '불러오는 중' : '이전 기록 더 보기'}</button></div>}
+        </section>
+      </>}
+    </>
+  );
+}

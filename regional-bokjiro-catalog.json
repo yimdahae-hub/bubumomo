@@ -1,0 +1,723 @@
+[
+  {
+    "id": "WLF00001790",
+    "province": "강원특별자치도",
+    "district": "양양군",
+    "title": "가정위탁 양육비 지원",
+    "department": "강원특별자치도 양양군 교육체육과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00001040",
+    "province": "경기도",
+    "district": "안양시",
+    "title": "가정위탁 아동지원",
+    "department": "경기도 안양시 복지문화국 아동과",
+    "supportType": "지역화폐"
+  },
+  {
+    "id": "WLF00005344",
+    "province": "인천광역시",
+    "title": "가정위탁아동 예체능활동비 지원",
+    "department": "인천광역시 여성가족국 아동정책과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00004600",
+    "province": "경상남도",
+    "district": "함양군",
+    "title": "가정위탁세대 아동 양육비 지원",
+    "department": "경상남도 함양군 경제복지국 사회복지과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00004442",
+    "province": "인천광역시",
+    "title": "가정위탁아동 양육비 지원사업",
+    "department": "인천광역시 여성가족국 아동정책과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003829",
+    "province": "경상남도",
+    "district": "함안군",
+    "title": "가정위탁아동 양육보조금 지원",
+    "department": "경상남도 함안군 복지환경국 행복지원과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00003634",
+    "province": "전남광주통합특별시",
+    "district": "순천시",
+    "title": "가정위탁세대 아동 및 시설아동 지자체 지원사업",
+    "department": "전남광주통합특별시 순천시 시민복지국 보육아동과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00003496",
+    "province": "강원특별자치도",
+    "district": "춘천시",
+    "title": "가정위탁아동 양육보조금 지원",
+    "department": "강원특별자치도 춘천시 복지국 아동정책과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003423",
+    "province": "강원특별자치도",
+    "district": "속초시",
+    "title": "가정위탁양육지원(지방이양)",
+    "department": "강원특별자치도 속초시 경제복지국 교육가족지원과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00003122",
+    "province": "경상남도",
+    "district": "의령군",
+    "title": "가정위탁아동 양육보조금 지원",
+    "department": "경상남도 의령군 행정복지국 주민행복과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00002794",
+    "province": "서울특별시",
+    "district": "중랑구",
+    "title": "가정위탁아동 격려품 지원",
+    "department": "서울특별시 중랑구 생활복지국 아동청소년과",
+    "supportType": "기타"
+  },
+  {
+    "id": "WLF00002398",
+    "province": "전남광주통합특별시",
+    "title": "소년소녀가정 및 가정위탁아동 양육보조금",
+    "department": "전남광주통합특별시 여성가족정책관",
+    "supportType": "현금지급",
+    "applicationMethod": "우편,방문,전화,모바일"
+  },
+  {
+    "id": "WLF00001579",
+    "province": "울산광역시",
+    "title": "가정위탁아동 양육보조금 지원",
+    "department": "울산광역시 복지보훈여성국 복지정책과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00001318",
+    "province": "전남광주통합특별시",
+    "district": "북구",
+    "title": "가정위탁아동 자립적립금 지원",
+    "department": "광주광역시 북구 복지교육국 아동청소년과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00000984",
+    "province": "인천광역시",
+    "title": "가정위탁아동 진로지원 사업",
+    "department": "인천광역시 여성가족국 아동정책과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000242",
+    "province": "경상남도",
+    "district": "창녕군",
+    "title": "가정위탁아동 생활비지원",
+    "department": "경상남도 창녕군 행정복지국 노인여성아동과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003394",
+    "province": "강원특별자치도",
+    "district": "고성군",
+    "title": "보호아동 생활안정지원(가정위탁아동 양육비 지원)",
+    "department": "강원특별자치도 고성군 행정복지국 교육문화과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00002533",
+    "province": "부산광역시",
+    "district": "남구",
+    "title": "아동복지 지원(가정위탁 수학여행 지원)",
+    "department": "부산광역시 남구 주민복지국 아동청소년과",
+    "supportType": "현금지급",
+    "applicationMethod": "인터넷,방문"
+  },
+  {
+    "id": "WLF00006337",
+    "province": "충청남도",
+    "district": "보령시",
+    "title": "보령시 신규 가정위탁 지원금",
+    "department": "충청남도 보령시 행정복지국 가족지원과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문,전화"
+  },
+  {
+    "id": "WLF00004351",
+    "province": "경상남도",
+    "district": "남해군",
+    "title": "가정위탁 양육 지원",
+    "department": "경상남도 남해군 행정복지국 주민행복과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00001719",
+    "province": "경상남도",
+    "district": "거창군",
+    "title": "가정위탁 보호 지원",
+    "department": "경상남도 거창군 경제복지국 행복나눔과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000687",
+    "province": "경기도",
+    "title": "가정위탁 학습활동 지원",
+    "department": "경기도 여성가족국 아동돌봄과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000686",
+    "province": "경기도",
+    "title": "가정위탁 양육지원",
+    "department": "경기도 여성가족국 아동돌봄과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00006363",
+    "province": "경기도",
+    "district": "화성시",
+    "title": "가정위탁아동 생필품비 지원",
+    "department": "경기도 화성시 복지국 아동친화과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00005310",
+    "province": "강원특별자치도",
+    "district": "원주시",
+    "title": "가정위탁아동 양육비 지원",
+    "department": "강원특별자치도 원주시 복지국 보육아동과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00005255",
+    "province": "경상남도",
+    "district": "하동군",
+    "title": "가정위탁아동 양육비 지원",
+    "department": "경상남도 하동군 기획행정국 가족정책과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00004506",
+    "province": "경상남도",
+    "district": "통영시",
+    "title": "가정위탁아동양육보조금 지원",
+    "department": "경상남도 통영시 문화복지국 여성가족과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00004386",
+    "province": "제주특별자치도",
+    "district": "서귀포시",
+    "title": "가정위탁아동 대학입학 준비금 지원",
+    "department": "제주특별자치도 서귀포시 복지위생국 여성가족과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00004327",
+    "province": "경상남도",
+    "district": "함양군",
+    "title": "가정위탁세대 아동 월동연료비",
+    "department": "경상남도 함양군 경제복지국 사회복지과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00004007",
+    "province": "대구광역시",
+    "title": "가정위탁양육지원",
+    "department": "대구광역시 청년여성교육국 교육청소년과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003798",
+    "province": "강원특별자치도",
+    "district": "태백시",
+    "title": "가정위탁아동 양육지원",
+    "department": "강원특별자치도 태백시 행정복지국 사회복지과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003666",
+    "province": "강원특별자치도",
+    "district": "동해시",
+    "title": "가정위탁양육수당 지원",
+    "department": "강원특별자치도 동해시 행정복지국 가족과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003557",
+    "province": "경기도",
+    "district": "남양주시",
+    "title": "가정위탁아동 능력개발비",
+    "department": "경기도 남양주시 복지국 여성아동과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003490",
+    "province": "강원특별자치도",
+    "district": "양구군",
+    "title": "가정위탁아동 양육수당 지원",
+    "department": "강원특별자치도 양구군 행정복지국 사회복지과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003451",
+    "province": "충청남도",
+    "district": "서천군",
+    "title": "가정위탁보호아동 양육보조금 지원",
+    "department": "충청남도 서천군 행정복지국 인구정책과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003162",
+    "province": "강원특별자치도",
+    "district": "철원군",
+    "title": "가정위탁아동 양육지원",
+    "department": "강원특별자치도 철원군 주민생활지원실",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00002258",
+    "province": "전남광주통합특별시",
+    "district": "보성군",
+    "title": "가정위탁아동 등 자립지원",
+    "department": "전남광주통합특별시 보성군 가족행복과",
+    "supportType": "실물바우처"
+  },
+  {
+    "id": "WLF00000995",
+    "province": "경기도",
+    "district": "구리시",
+    "title": "가정위탁아동 능력개발비",
+    "department": "경기도 구리시 복지문화국 가족복지과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000624",
+    "province": "강원특별자치도",
+    "district": "평창군",
+    "title": "가정위탁양육지원",
+    "department": "강원특별자치도 평창군 행정지원국 가족복지과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000553",
+    "province": "강원특별자치도",
+    "district": "홍천군",
+    "title": "가정위탁아동지원(지방이양)",
+    "department": "강원특별자치도 홍천군 행정복지국 복지과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00000541",
+    "province": "경상남도",
+    "district": "산청군",
+    "title": "가정위탁양육지원",
+    "department": "경상남도 산청군 행정복지국 행복나눔과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문,전화"
+  },
+  {
+    "id": "WLF00000522",
+    "province": "전북특별자치도",
+    "district": "무주군",
+    "title": "가정위탁아동 학습지원",
+    "department": "전북특별자치도 무주군 행정복지국 사회복지과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00000502",
+    "province": "경상남도",
+    "district": "양산시",
+    "title": "가정보호(가정위탁)아동 양육수당",
+    "department": "경상남도 양산시 문화복지국 아동보육과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00002054",
+    "province": "제주특별자치도",
+    "district": "서귀포시",
+    "title": "저소득아동보호지원(가정위탁아동 등)",
+    "department": "제주특별자치도 서귀포시 복지위생국 여성가족과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000227",
+    "province": "전남광주통합특별시",
+    "district": "구례군",
+    "title": "저소득한부모가족/소년소녀가정·가정위탁아동 생활용품지원",
+    "department": "전남광주통합특별시 구례군 평생교육과",
+    "supportType": "현물지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00004410",
+    "province": "부산광역시",
+    "title": "가정위탁 아동 양육수당 지원",
+    "department": "부산광역시 여성가족국 아동청소년과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00004345",
+    "province": "경상남도",
+    "district": "고성군",
+    "title": "가정위탁아동보호비",
+    "department": "경상남도 고성군 행정복지국 교육청소년과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000434",
+    "province": "경상남도",
+    "district": "사천시",
+    "title": "가정위탁아동 지원",
+    "department": "경상남도 사천시 행정복지국 여성가족과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003717",
+    "province": "강원특별자치도",
+    "district": "화천군",
+    "title": "가정위탁아동 양육보조금 지원",
+    "department": "강원특별자치도 화천군 주민복지과",
+    "supportType": "현금지급,지역화폐",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00002450",
+    "province": "전남광주통합특별시",
+    "district": "장성군",
+    "title": "가정위탁보호아동 양육보조금 확대 지급(군비)",
+    "department": "전남광주통합특별시 장성군 관광복지국 주민복지과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00001519",
+    "province": "전남광주통합특별시",
+    "title": "아동복지업무추진(가정위탁양육지원)",
+    "department": "전남광주통합특별시 여성가족국 아동청소년과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003723",
+    "province": "강원특별자치도",
+    "district": "영월군",
+    "title": "가정위탁아동지원",
+    "department": "강원특별자치도 영월군 여성가족과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00003433",
+    "province": "전남광주통합특별시",
+    "district": "영암군",
+    "title": "가정위탁아동 지원",
+    "department": "전남광주통합특별시 영암군 관광문화복지국 가족행복과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003377",
+    "province": "강원특별자치도",
+    "district": "삼척시",
+    "title": "가정위탁아동 양육지원",
+    "department": "강원특별자치도 삼척시 자치행정국 아동청소년과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000906",
+    "province": "울산광역시",
+    "district": "동구",
+    "title": "소년소녀가정 및 가정위탁아동 문화활동 지원",
+    "department": "울산광역시 동구 교육복지국 아동가족과",
+    "supportType": "현물지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000308",
+    "province": "경상남도",
+    "district": "김해시",
+    "title": "가정보호아동 지원 (가정위탁아동 지원)",
+    "department": "경상남도 김해시 복지국 아동청소년과",
+    "supportType": "현금지급",
+    "applicationMethod": "전화,방문"
+  },
+  {
+    "id": "WLF00004028",
+    "province": "경상남도",
+    "district": "진주시",
+    "title": "가정위탁 보호비 지원",
+    "department": "경상남도 진주시 복지여성국 아동보육과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00002400",
+    "province": "전남광주통합특별시",
+    "title": "소년소녀가정 및 위탁아동세대 위로금",
+    "department": "전남광주통합특별시 여성가족정책관",
+    "supportType": "현금지급",
+    "applicationMethod": "우편,방문,전화"
+  },
+  {
+    "id": "WLF00002399",
+    "province": "전남광주통합특별시",
+    "title": "소년소녀가정 및 위탁아동세대 대학입학준비금",
+    "department": "전남광주통합특별시 여성가족정책관",
+    "supportType": "현금지급",
+    "applicationMethod": "우편,방문,전화"
+  },
+  {
+    "id": "WLF00000462",
+    "province": "전남광주통합특별시",
+    "title": "소년소녀가정 및 위탁아동세대 명절제수비",
+    "department": "전남광주통합특별시 여성가족정책관",
+    "supportType": "현금지급",
+    "applicationMethod": "방문,전화,우편"
+  },
+  {
+    "id": "WLF00003600",
+    "province": "강원특별자치도",
+    "district": "인제군",
+    "title": "보호아동생계지원",
+    "department": "강원특별자치도 인제군 행정복지국 체육청소년과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문,전화"
+  },
+  {
+    "id": "WLF00002577",
+    "province": "대구광역시",
+    "title": "결연기관 운영",
+    "department": "대구광역시 청년여성교육국 청소년과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00002244",
+    "province": "경상북도",
+    "district": "영주시",
+    "title": "아동지원사업",
+    "department": "경상북도 영주시 문화복지국 아동청소년과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00001901",
+    "province": "제주특별자치도",
+    "title": "보호대상아동 대학입학준비금 지원",
+    "department": "제주특별자치도 복지가족국 아동보육청소년과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000615",
+    "province": "경상남도",
+    "district": "합천군",
+    "title": "아동가장세대 지원",
+    "department": "경상남도 합천군 행정복지국 노인아동여성과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문,전화"
+  },
+  {
+    "id": "WLF00005176",
+    "province": "부산광역시",
+    "district": "연제구",
+    "title": "자립준비 청년수당 지원",
+    "department": "부산광역시 연제구 복지교육국 가족정책과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00002279",
+    "province": "서울특별시",
+    "district": "도봉구",
+    "title": "저소득가정 자녀 지원",
+    "department": "서울특별시 도봉구 복지가족국 아동청소년과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00002230",
+    "province": "서울특별시",
+    "district": "강동구",
+    "title": "취약계층아동 위문격려",
+    "department": "서울특별시 강동구 복지가족국 아동청소년과",
+    "supportType": "현금지급"
+  },
+  {
+    "id": "WLF00001756",
+    "province": "제주특별자치도",
+    "district": "제주시",
+    "title": "요보호아동 자립지원",
+    "department": "제주특별자치도 제주시 복지위생국 주민복지과",
+    "supportType": "현금지급",
+    "applicationMethod": "E-mail,팩스,방문"
+  },
+  {
+    "id": "WLF00001693",
+    "province": "충청북도",
+    "district": "진천군",
+    "title": "보호대상아동 물품구입비 지원",
+    "department": "충청북도 진천군 복지행정국 가족친화과",
+    "supportType": "현금지급,현물지급"
+  },
+  {
+    "id": "WLF00000951",
+    "province": "부산광역시",
+    "district": "수영구",
+    "title": "불우아동지원",
+    "department": "부산광역시 수영구 복지환경국 복지정책과",
+    "supportType": "현물지급"
+  },
+  {
+    "id": "WLF00000731",
+    "province": "부산광역시",
+    "title": "보호종료아동 자립정착금 지원",
+    "department": "부산광역시 여성가족국 아동청소년과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000583",
+    "province": "강원특별자치도",
+    "district": "홍천군",
+    "title": "보호아동 자립지원정착금 지원",
+    "department": "강원특별자치도 홍천군 행정복지국 복지과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000489",
+    "province": "전북특별자치도",
+    "title": "보호대상아동 생활안정지원",
+    "department": "전북특별자치도 완주군 행정자치국 아동친화과",
+    "supportType": "기타",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00004888",
+    "province": "전북특별자치도",
+    "district": "전주시",
+    "title": "저소득층 자녀 등 문화체험활동 지원",
+    "department": "전북특별자치도 전주시 덕진구 여성가족과",
+    "supportType": "현물지급,프로그램/서비스(서비스)",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00001250",
+    "province": "인천광역시",
+    "title": "결연기관 운영",
+    "department": "인천광역시 여성가족국 아동정책과",
+    "supportType": "기타"
+  },
+  {
+    "id": "WLF00003103",
+    "province": "강원특별자치도",
+    "district": "횡성군",
+    "title": "요보호아동 지원",
+    "department": "강원특별자치도 횡성군 가족복지과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000354",
+    "province": "강원특별자치도",
+    "district": "철원군",
+    "title": "요보호아동 생활환경개선",
+    "department": "강원특별자치도 철원군 주민생활지원실",
+    "supportType": "현물지급,현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00003060",
+    "province": "전남광주통합특별시",
+    "district": "장성군",
+    "title": "저소득층 생신 축하해드리기",
+    "department": "전라남도 장성군 자치행정국 주민복지과",
+    "supportType": "현물지급",
+    "applicationMethod": "방문,전화"
+  },
+  {
+    "id": "WLF00001878",
+    "province": "경상남도",
+    "title": "보호대상아동 자립지원 사업",
+    "department": "아동청소년과",
+    "supportType": "기타"
+  },
+  {
+    "id": "WLF00001847",
+    "province": "강원특별자치도",
+    "title": "보호아동 생활안정 지원",
+    "department": "강원특별자치도 복지보건국 복지정책과",
+    "supportType": "현금지급",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00000015",
+    "province": "전북특별자치도",
+    "district": "진안군",
+    "title": "도시가스 미공급지역 취약계층 및 국가유공자 연료비 지원사업",
+    "department": "전북특별자치도 진안군 농촌경제국 농촌활력과",
+    "supportType": "전자바우처(바우처)",
+    "applicationMethod": "방문"
+  },
+  {
+    "id": "WLF00006204",
+    "province": "경기도",
+    "title": "고난이도 보호대상아동 맞춤형사례관리",
+    "department": "경기도 여주시 문화복지국 가족복지과",
+    "supportType": "프로그램/서비스(서비스)",
+    "applicationMethod": "인터넷,방문"
+  },
+  {
+    "id": "WLF00004675",
+    "province": "부산광역시",
+    "district": "수영구",
+    "title": "요보호아동 멘토링 사업",
+    "department": "부산광역시 수영구 복지환경국 복지정책과",
+    "supportType": "프로그램/서비스(서비스)"
+  },
+  {
+    "id": "WLF00000756",
+    "province": "대구광역시",
+    "district": "동구",
+    "title": "저소득층 건강보험료 지원",
+    "department": "대구광역시 동구 복지생활국 생활보장과",
+    "supportType": "현금지급"
+  }
+]

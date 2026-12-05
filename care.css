@@ -1,0 +1,59 @@
+.care-intro, .care-overview, .development-guide { margin-top: .9rem; }
+.care-intro h2, .care-overview h2, .development-guide h2 { font-size: 1.15rem; }
+.care-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1rem; }
+.care-intro p, .development-guide > header p { margin-top: .28rem; color: var(--muted); }
+.care-overview dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem; margin: .75rem 0; }
+.care-overview dl div { padding: .65rem .75rem; background: var(--canvas); border-radius: 11px; }
+.care-overview dt { font-weight: 780; margin-bottom: .2rem; }
+.care-overview-link { display: inline-flex; align-items: center; gap: .27rem; color: var(--accent-dark); text-underline-offset: .2em; }
+.care-overview-link svg { flex: none; }
+.care-overview dd { margin: 0; color: var(--muted); font-size: .91rem; }
+.care-grid { align-items: start; }
+.care-detail, .development-detail { scroll-margin-top: calc(var(--topbar-height) + 12px); }
+.care-topic-filter { margin-bottom: .65rem; }
+.care-situation { color: var(--muted); font-size: .94rem; }
+.care-card-details { align-self: stretch; margin-top: .7rem; border-top: 1px solid var(--line); }
+.care-card-details summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; color: var(--accent-dark); font-weight: 780; cursor: pointer; list-style: none; }
+.care-card-details summary::-webkit-details-marker { display: none; }
+.care-card-details[open] summary svg { transform: rotate(180deg); }
+.care-card-details ol { margin: .06rem 0 .72rem; padding-inline-start: 1.35rem; }
+.care-card-details li + li { margin-top: .42rem; }
+.care-example { padding: .6rem .7rem; border-radius: 9px; background: var(--accent-soft); color: var(--accent-dark); }
+.care-example > div + div { margin-top: .58rem; padding-top: .52rem; border-top: 1px solid #dec3b7; }
+.care-example strong { font-size: .9rem; }
+.care-example p { margin-top: .15rem; }
+
+.development-guide { display: grid; gap: .85rem; }
+.development-guide fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+.development-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .37rem; }
+.development-guide[data-age='toddler'] .development-stages { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.development-guide[data-age='preschool'] .development-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.development-stages .chip { justify-content: center; text-align: center; padding-inline: .15rem; }
+.development-detail { display: grid; gap: .75rem; padding: clamp(.8rem, 2vw, 1.05rem); border: 1px solid var(--line); background: #fffbf7; border-radius: 15px; }
+.development-detail-label { color: var(--accent-dark); font-size: .86rem; font-weight: 800; }
+.development-detail h3 { font-size: clamp(1.15rem, 3vw, 1.35rem); margin-top: .1rem; }
+.development-sections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: 0; }
+.development-sections > div { border: 1px solid var(--line); border-radius: 10px; background: var(--white); padding: .68rem .7rem; }
+.development-sections dt { display: flex; align-items: center; gap: .35rem; font-weight: 790; }
+.development-sections dt svg { color: var(--accent); flex: none; }
+.development-sections dd { color: var(--muted); font-size: .91rem; margin: .22rem 0 0; }
+.development-sections ul { margin: 0; padding-inline-start: 1.1rem; }
+.development-sections li + li { margin-top: .28rem; }
+.development-examples h4 { margin-bottom: .4rem; font-size: 1.02rem; }
+.development-example-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .5rem; }
+.development-example { padding: .68rem .75rem; border-radius: 10px; background: var(--accent-soft); }
+.development-example h5 { color: var(--accent-dark); font-size: .95rem; }
+.development-example p { margin-top: .24rem; }
+.development-detail footer p, .development-note { font-size: .83rem; color: var(--muted); }
+.development-detail footer p { margin-top: .18rem; }
+.development-source + .development-source { margin-top: .46rem; }
+
+@media (min-width: 721px) {
+  .development-guide[data-age='preschool'] .development-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .development-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .development-guide[data-age='toddler'] .development-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .development-sections { grid-template-columns: minmax(0, 1fr); gap: .48rem; }
+}

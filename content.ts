@@ -1,0 +1,88 @@
+export const brandName = '부부모모';
+export const finderName = '정책·돌봄 찾기';
+export const bokjiro = 'https://www.bokjiro.go.kr';
+export const officialGuide = 'https://www.ncrc.or.kr/ncrc/cm/cntnts/cntntsView.do?cntntsId=1247&mi=1280';
+export const fosterFaq = 'https://dayforchild.ncrc.or.kr/sub3_7.php';
+export const familyReturnLaw = 'https://www.law.go.kr/법령/아동복지법/제16조';
+export const supportPhone = '1577-1406';
+export const supportTel = 'tel:15771406';
+
+export const examples = [
+  { id: 'apply', title: '가정위탁은 어디에 신청하나요?', question: '가정위탁을 신청하려면 어디에 문의하나요?' },
+  { id: 'bank', title: '아이 통장에 어떤 서류가 필요해요?', question: '위탁아동 명의 통장을 만들려면 어떤 서류가 필요한가요?' },
+  { id: 'support', title: '위탁가정에는 어떤 지원이 있나요?', question: '위탁가정에서 받을 수 있는 지원에는 어떤 것이 있나요?' },
+  { id: 'return', title: '원가정 복귀는 어떻게 결정하나요?', question: '원가정 복귀는 어떻게 결정하나요?' },
+] as const;
+
+export const finderExamples = [
+  ...examples,
+  { id: 'school-lunch', title: '초1 아이가 급식 시간을 힘들어해요', question: '초1 아이가 급식 시간을 힘들어해요.' },
+  { id: 'infant-rolling', title: '5개월 아기가 뒤집으려다 멈춰요', question: '5개월 아기가 뒤집으려다 멈춰요.' },
+] as const;
+
+export const ages = [
+  { id: 'infant', label: '0~11개월', name: '아기' },
+  { id: 'toddler', label: '1~2세', name: '걸음마기' },
+  { id: 'preschool', label: '3~6세', name: '유아기' },
+  { id: 'before-school', label: '입학 전 7세', name: '초등학교 준비' },
+  { id: 'school', label: '8세 이상', name: '초등 1학년 중심' },
+] as const;
+
+export const topics = [
+  { id: 'play', title: '놀이' },
+  { id: 'routine', title: '생활 습관' },
+  { id: 'communication', title: '대화' },
+  { id: 'adaptation', title: '새로운 환경 적응' },
+] as const;
+
+export type PolicySource = {
+  id: string;
+  agency: string;
+  title: string;
+  url: string;
+  section: string;
+  region: string;
+  checkedOn: string;
+  effectiveOn: string | null;
+  keywords: string[];
+  summary: string;
+};
+
+export type CareCard = {
+  id: string;
+  age: string;
+  topic: string;
+  title: string;
+  situation: string;
+  steps: string[];
+  example: string;
+  extraExamples?: { label: string; text: string }[];
+  note: string;
+  source: { title: string; agency: string; url: string };
+};
+
+export type Citation = Pick<PolicySource, 'id' | 'title' | 'agency' | 'section' | 'url' | 'checkedOn' | 'effectiveOn' | 'region' | 'summary'>;
+
+export type WelfareItem = { id: string; title: string; description: string; url: string };
+
+export type Answer = {
+  status: 'answered' | 'insufficient';
+  mode: 'ai' | 'reference';
+  claims: { text: string; source: Citation }[];
+  checks: string[];
+  inquiry: string;
+  warning?: string;
+  welfareItems?: WelfareItem[];
+  welfareUnavailable?: boolean;
+};
+
+export type CareMatch = { title: string; label: string; summary: string; href: string };
+
+export type CareFinderAnswer = {
+  kind: 'care';
+  matches: CareMatch[];
+  needsAge?: boolean;
+  browse?: { label: string; href: string };
+};
+
+export type FinderAnswer = Answer | CareFinderAnswer;
