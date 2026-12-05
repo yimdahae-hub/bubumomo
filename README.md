@@ -24,12 +24,25 @@ npm run dev
 | `OPENAI_API_KEY` | OpenAI Responses API를 직접 쓰는 로컬 환경에서 사용 |
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway를 로컬에서 쓰는 경우 사용. Vercel에서 `VERCEL_OIDC_TOKEN`이 제공되면 그 인증도 지원 |
 | `OPENAI_MODEL` | 기본 `gpt-6.2-sol` |
+| `DATABASE_URL` | [Neon](https://neon.com/) PostgreSQL 연결 문자열. 설정하면 pgvector 벡터 검색(RAG)과 대화형 답변을 사용 |
+| `OPENAI_EMBEDDING_MODEL` | 기본 `text-embedding-3-small` (1,536차원) |
 | `DATA_GO_KR_SERVICE_KEY` | [중앙부처복지서비스 오픈API](https://www.data.go.kr/data/15090532/openapi.do)의 일반 인증키(Decoding). 정책 질문에 관련 복지로 사업을 표시하고, 가정위탁 안내에서 복지서비스 목록을 열 수 있음 |
 | `NAVER_CAFE_URL` | 안내 화면에서 열 카페의 `https://cafe.naver.com/...` 주소. 기본값은 `https://cafe.naver.com/fosterfamily` |
 
 공공데이터포털에서 로그인한 뒤 **한국사회보장정보원_중앙부처복지서비스** 페이지에서 **활용신청**을 눌러 개발계정을 신청합니다. 상세기능을 고르는 경우 **복지서비스 목록조회**를 포함합니다. **마이페이지 → 오픈API → 개발계정**에서 승인된 신청을 열고 **일반 인증키(Decoding)**를 `.env.local`의 `DATA_GO_KR_SERVICE_KEY`에 입력한 뒤 서버를 다시 시작합니다.
 
 질문 하나를 AI가 한 번 읽고 ① 관련 공식 자료, ② 질문에 나온 지역(시·도, 시·군·구), ③ 아이 나이와 어울리는 육아길잡이 카드를 정합니다. 앱은 그 결과로 지역 지원사업을 조회해 정책 안내·지역 지원·육아길잡이를 한 화면에 보여줍니다. 예: `부산 남구에서 초1 위탁아동을 키우는데 받을 수 있는 지원이 있을까요?`
+
+### RAG와 대화형 답변
+
+`DATABASE_URL`과 AI 키가 모두 있으면 질문은 다음 순서로 처리됩니다.
+
+1. 검수한 자료(정책 자료, 상황별 육아 카드, 월령·연령별 발달 안내)를 한 건씩 임베딩해 Neon의 `wefam_knowledge` 테이블에 저장합니다. 첫 질문 때 자동으로 만들어지며, 자료 내용이 바뀐 항목만 다시 임베딩합니다.
+2. 질문(이어지는 대화면 직전 질문 포함)을 같은 모델로 임베딩하고 pgvector 코사인 유사도로 가까운 자료 8건을 찾습니다.
+3. AI는 찾은 자료만 보고 짧은 답을 쓰고, 근거로 쓴 자료 ID를 함께 돌려줍니다. 답 아래에는 근거가 된 공식 자료, 지역 지원, 육아길잡이와 "AI가 검색한 자료"(유사도 포함)를 보여줍니다.
+4. 서버는 답에 URL이 있거나, 검색된 자료와 대화에 없는 숫자가 있으면 그 답을 버리고 검수한 자료만 보여줍니다.
+
+`DATABASE_URL`이 없거나 검색이 실패하면 AI가 전체 자료 목록에서 고르는 방식으로, AI 키도 없으면 키워드 검색으로 답합니다.
 
 AI는 검수한 자료의 ID만 고를 수 있고, 목록에 없는 ID나 숫자·URL이 든 문장은 서버에서 버립니다. AI 키가 없거나 호출이 실패하면 키워드 검색과 지역명 인식으로 같은 화면을 구성합니다. `OPENAI_BASE_URL`을 설정하면 Responses API와 호환되는 다른 주소로 요청합니다.
 

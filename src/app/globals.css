@@ -360,3 +360,16 @@ main:focus, .results:focus { outline: 0; }
 .understood li { padding: .22rem .6rem; border-radius: 999px; background: #f6e4d8; color: var(--accent-dark); font-size: .84rem; font-weight: 700; }
 .regional-inline { margin-top: .4rem; padding-left: 0; list-style: none; }
 .regional-inline .card-source { display: inline-flex; align-items: center; gap: 5px; font-weight: 740; }
+
+.chat-thread, .chat-turn { display: grid; gap: .9rem; }
+.chat-thread { margin-bottom: 1rem; }
+.chat-turn + .chat-turn { margin-top: .6rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.chat-question { justify-self: end; max-width: min(88%, 34rem); margin: 0; padding: .7rem .95rem; border-radius: 16px 16px 4px 16px; background: var(--accent); color: #fff; font-weight: 650; line-height: 1.5; }
+.chat-pending { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .92rem; }
+.chat-reply { background: #fff8f2; border-color: #e6cdbd; }
+.chat-reply-text { font-size: 1.04rem; line-height: 1.75; white-space: pre-line; }
+.form-heading .chat-reset { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 700; }
+.retrieval-list { margin: .5rem 0 0; padding: 0; list-style: none; display: grid; gap: .35rem; }
+.retrieval-list li { display: grid; grid-template-columns: auto 1fr auto; gap: .55rem; align-items: baseline; font-size: .88rem; }
+.retrieval-kind { padding: .08rem .45rem; border-radius: 6px; background: #f6e4d8; color: var(--accent-dark); font-size: .76rem; font-weight: 740; white-space: nowrap; }
+.retrieval-score { color: var(--muted); font-variant-numeric: tabular-nums; }

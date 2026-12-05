@@ -1,0 +1,124 @@
+import { regionalCatalogCheckedOn } from '@/data/regional-foster-support';
+import { careCardMatch, searchCare } from '@/lib/care-search';
+import { ages, type Answer, type FinderAnswer, type RegionalAnswer } from '@/lib/content';
+import { knowledgeCareMatch } from '@/lib/knowledge';
+import { aiConfigured, answerFromKnowledge, embedTexts, embeddingModel, planQuestion, type ChatTurn, type QuestionPlan } from '@/lib/policy-ai';
+import { policySources, referenceAnswer, searchPolicy, sourceCitation } from '@/lib/policy-search';
+import { loadRegionalSupport, regionalBokjiroSearch, regionalProgramSource } from '@/lib/regional-welfare';
+import { detectRegion, regionLabel, regionalSupportHref, type Region } from '@/lib/regions';
+import { searchKnowledge, vectorStoreConfigured, type QueryRunner } from '@/lib/vector-store';
+import { findRelatedWelfare } from '@/lib/welfare';
+
+const supportTerms = /지원|혜택|보조금|수당|양육비|받을수|도움받/u;
+const fosterTerms = /위탁|보호대상아동|보호아동/u;
+
+async function regionalAnswer(region: Region): Promise<RegionalAnswer> {
+  const { programs, live } = await loadRegionalSupport(region);
+  return {
+    place: regionLabel(region),
+    live,
+    checkedOn: regionalCatalogCheckedOn,
+    programs: programs.slice(0, 4).map(({ id, title, description, department, district, province }) => ({
+      id, title, description, department, scope: `${district || province} 사업`, href: regionalProgramSource(id),
+    })),
+    moreHref: regionalBokjiroSearch(region),
+    pageHref: regionalSupportHref(region),
+  };
+}
+
+/** Retrieval first: embed the question, search pgvector, and let the model answer from what was found. */
+async function retrieve(question: string, history: ChatTurn[]) {
+  if (!aiConfigured() || !vectorStoreConfigured()) return undefined;
+  try {
+    const query = [history.at(-1)?.question, question].filter(Boolean).join('\n');
+    return await searchKnowledge(query, { embed: embedTexts, model: embeddingModel(), limit: 8, run: options.run });
+  } catch (error) {
+    console.warn('Wefam knowledge search unavailable', error instanceof Error ? error.message.slice(0, 80) : '');
+  }
+}
+
+const options: { run?: QueryRunner } = {};
+/** Lets tests point the knowledge search at another Postgres. */
+export function useQueryRunner(run: QueryRunner | undefined) { options.run = run; }
+
+export async function answerQuestion(question: string, history: ChatTurn[] = []): Promise<FinderAnswer> {
+  let plan: QuestionPlan | null = null;
+  let warning = aiConfigured() ? undefined : 'AI 연결 전에는 검토한 공식 자료를 보여드려요.';
+  const hits = await retrieve(question, history);
+  try {
+    // Without a vector store the model picks from the full reviewed list instead.
+    plan = hits?.length ? await answerFromKnowledge(question, history, hits) : await planQuestion(question);
+  } catch (error) {
+    console.warn('Wefam policy provider unavailable', error instanceof Error && /^model HTTP \d{3}$/.test(error.message) ? error.message : 'response unavailable');
+    warning = 'AI 답변을 불러오지 못해 검토한 공식 자료를 보여드려요.';
+  }
+
+  // Without the model, fall back to the keyword search so every question still gets reviewed material.
+  const compact = question.replace(/\s/gu, '');
+  const keywordCare = searchCare(question);
+  const earlier = history.map((turn) => turn.question).reverse();
+  const detected = supportTerms.test(compact) && (fosterTerms.test(compact) || !keywordCare)
+    ? detectRegion(question) ?? earlier.map(detectRegion).find(Boolean) : undefined;
+  const region = plan ? (plan.topic === 'care' || plan.topic === 'other' ? undefined : plan.region ?? detected) : detected;
+  const wantsPolicy = plan ? plan.topic === 'policy' || plan.topic === 'both' : !keywordCare || Boolean(region);
+
+  const planned = [
+    ...(plan?.careIds?.flatMap((id) => knowledgeCareMatch(id) ?? []) ?? []),
+    ...(plan?.careCardIds.flatMap((id) => careCardMatch(id) ?? []) ?? []),
+  ];
+  const grounded = Boolean(hits?.length && plan);
+  const careMatches = [...new Map([...planned, ...(grounded || plan?.topic === 'policy' ? [] : keywordCare?.matches ?? [])].map((match) => [match.href, match])).values()].slice(0, 3);
+  const retrieval = hits?.map(({ doc, similarity }) => ({ title: doc.title, kind: doc.kind, similarity: Math.round(similarity * 1000) / 1000 }));
+
+  // A grounded care or small-talk answer needs no policy cards: the reply and its care links are the whole answer.
+  if (grounded && plan && !wantsPolicy && !region) {
+    return {
+      status: careMatches.length ? 'answered' : 'insufficient', mode: 'ai', claims: [], checks: [], inquiry: '',
+      reply: plan.reply ?? (careMatches.length ? '질문과 가까운 육아길잡이를 찾았어요. 아래 내용을 살펴보세요.' : '검토한 자료에서 관련 내용을 찾지 못했어요. 가정위탁 제도나 아이 돌봄에 대해 물어봐 주세요.'),
+      ...(careMatches.length ? { careMatches } : {}), retrieval,
+    };
+  }
+
+  if (!wantsPolicy && !region) {
+    if (careMatches.length) return { kind: 'care', matches: careMatches, ...(planned.length ? { mode: 'ai' as const } : { needsAge: keywordCare?.needsAge }) };
+    if (keywordCare) return keywordCare;
+    if (plan?.age) return { kind: 'care', matches: [], browse: { label: '연령별 돌봄 보기', href: `/care?age=${plan.age}` } };
+  }
+
+  let sources = plan?.sources.length ? plan.sources : grounded ? [] : searchPolicy(question);
+  if (!sources.length && region) sources = policySources.filter(({ id }) => id === 'foster-local-benefits');
+  const bank = /통장|계좌|은행/u.test(question);
+  if (bank && sources.length) sources = policySources.filter(({ id }) => id === 'foster-guardian-scope');
+
+  const reference = referenceAnswer(question, sources, warning);
+  const answer: Answer = plan ? {
+    status: bank ? 'insufficient' : plan.status,
+    mode: 'ai',
+    claims: sources.map((source) => ({ text: source.summary, source: sourceCitation(source) })),
+    checks: plan.checks.length ? plan.checks : reference.checks,
+    inquiry: plan.inquiry || reference.inquiry,
+    ...(plan.reply ? { reply: plan.reply } : {}),
+    ...(retrieval ? { retrieval } : {}),
+  } : reference;
+
+  const [regional, welfare] = await Promise.all([
+    region ? regionalAnswer(region).catch(() => undefined) : undefined,
+    findRelatedWelfare(question).then(
+      (welfareItems) => welfareItems.length ? { welfareItems } : {},
+      () => ({ welfareUnavailable: true }),
+    ),
+  ]);
+
+  const ageLabel = ages.find(({ id }) => id === plan?.age)?.label;
+  const understood = [
+    ...(regional ? [`지역 · ${regional.place}`] : []),
+    ...(ageLabel ? [`아이 나이 · ${ageLabel}`] : []),
+    ...(plan && sources.length ? [`찾은 자료 · ${sources.map(({ section }) => section).join(', ')}`] : []),
+  ];
+  return {
+    ...answer, ...welfare,
+    ...(regional ? { regional } : {}),
+    ...(careMatches.length ? { careMatches } : {}),
+    ...(understood.length ? { understood } : {}),
+  };
+}

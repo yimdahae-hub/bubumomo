@@ -1,15 +1,18 @@
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, BookOpenCheck, Check, ChevronDown, Clipboard, ExternalLink, FileText, Landmark, MapPin, Sparkles } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, BookOpenCheck, Check, ChevronDown, Clipboard, ExternalLink, FileText, Landmark, MapPin, MessageCircleHeart, Search, Sparkles } from 'lucide-react';
 import { bokjiro, officialGuide, type Answer } from '@/lib/content';
 
-export function PolicyAnswer({ answer }: { answer: Answer }) {
+const kindLabels = { policy: '제도 자료', care: '육아 카드', stage: '발달 안내' };
+
+export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest?: boolean }) {
+  const heading = useId();
   const result = useRef<HTMLElement>(null);
   const [copy, setCopy] = useState<'idle' | 'done' | 'error'>('idle');
   const welfareItems = answer.welfareItems ?? [];
   const firstSource = answer.claims[0]?.source;
 
-  useEffect(() => { result.current?.focus(); }, [answer]);
+  useEffect(() => { if (latest) result.current?.focus(); }, [answer, latest]);
 
   async function copyInquiry() {
     try {
@@ -21,9 +24,9 @@ export function PolicyAnswer({ answer }: { answer: Answer }) {
   }
 
   return (
-    <section className="results" ref={result} tabIndex={-1} aria-labelledby="answer-heading">
+    <section className="results" ref={result} tabIndex={-1} aria-labelledby={heading}>
       <div className="result-header">
-        <h2 id="answer-heading">질문 결과</h2>
+        <h2 id={heading}>{answer.reply ? '부부모모의 답변' : '질문 결과'}</h2>
         <span className="answer-mode"><BookOpenCheck size={17} aria-hidden="true" /> {answer.mode === 'ai' ? '공식 자료 기반 AI 안내' : '공식 자료 안내'}</span>
       </div>
 
@@ -34,8 +37,15 @@ export function PolicyAnswer({ answer }: { answer: Answer }) {
         </div>
       )}
 
-      <article className="result-card">
-        <h3>확인된 내용</h3>
+      {answer.reply && (
+        <article className="result-card chat-reply">
+          <p className="finder-result-label"><MessageCircleHeart size={16} aria-hidden="true" /> 검토한 자료를 바탕으로 AI가 정리했어요</p>
+          <p className="chat-reply-text">{answer.reply}</p>
+        </article>
+      )}
+
+      {(answer.claims.length > 0 || !answer.reply) && <article className="result-card">
+        <h3>{answer.reply ? '근거가 된 공식 자료' : '확인된 내용'}</h3>
         {answer.claims.length ? answer.claims.map(({ text, source }, index) => (
           <p className="claim" key={source.id}>
             {text} <sup className="answer-source-marker"><span className="sr-only">공식 출처 </span>[{index + 1}]</sup>
@@ -44,7 +54,7 @@ export function PolicyAnswer({ answer }: { answer: Answer }) {
         {answer.status === 'insufficient' && answer.claims.length > 0 && <p className="answer-note">검토한 자료만으로는 질문하신 내용을 모두 확인하기 어려워요.</p>}
         {firstSource && <a className="card-source policy-original-link" href={firstSource.url} target="_blank" rel="noreferrer">공식 원문 보기 <ExternalLink size={15} aria-hidden="true" /><span className="sr-only"> ({firstSource.title}, 새 창)</span></a>}
         {answer.warning && <p className="notice">{answer.warning}</p>}
-      </article>
+      </article>}
 
       {answer.regional && (
         <article className="result-card">
@@ -84,7 +94,7 @@ export function PolicyAnswer({ answer }: { answer: Answer }) {
         </article>
       )}
 
-      <article className="result-card">
+      {answer.inquiry && <><article className="result-card">
         <h3>내가 확인할 점</h3>
         {answer.checks.length > 0
           ? <ul>{answer.checks.map((check, index) => <li key={index}>{check}</li>)}</ul>
@@ -102,7 +112,7 @@ export function PolicyAnswer({ answer }: { answer: Answer }) {
           <a href={officialGuide} target="_blank" rel="noreferrer">공식 기관 안내 <ExternalLink size={16} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a>
         </div>
         <span className={copy === 'error' ? 'copy-error' : 'sr-only'} role="status">{copy === 'done' ? '문의 문장을 복사했어요.' : copy === 'error' ? '복사 기능을 사용할 수 없어요. 위 문장을 선택해 복사해 주세요.' : ''}</span>
-      </article>
+      </article></>}
 
       {(welfareItems.length > 0 || answer.welfareUnavailable) && (
         <details className="answer-reference">
@@ -137,6 +147,19 @@ export function PolicyAnswer({ answer }: { answer: Answer }) {
                   <p>{source.section}</p>
                   <p className="answer-note">{source.region} · 자료 확인 {source.checkedOn}{source.effectiveOn ? ` · 시행 ${source.effectiveOn}` : ''}</p>
                 </li>
+              ))}
+            </ol>
+          </div>
+        </details>
+      )}
+      {answer.retrieval && answer.retrieval.length > 0 && (
+        <details className="answer-reference">
+          <summary><Search size={19} aria-hidden="true" /> AI가 검색한 자료 <ChevronDown size={19} className="answer-chevron" aria-hidden="true" /></summary>
+          <div className="answer-reference-content">
+            <p className="answer-note">질문과 뜻이 가까운 순서로 찾은 자료예요. 숫자는 질문과의 유사도이며, AI는 이 자료만 보고 답해요.</p>
+            <ol className="retrieval-list">
+              {answer.retrieval.map(({ title, kind, similarity }, index) => (
+                <li key={index}><span className="retrieval-kind">{kindLabels[kind]}</span><span>{title}</span><span className="retrieval-score">{similarity.toFixed(2)}</span></li>
               ))}
             </ol>
           </div>

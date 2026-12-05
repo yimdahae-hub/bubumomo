@@ -87,6 +87,10 @@ export type Answer = {
   welfareItems?: WelfareItem[];
   welfareUnavailable?: boolean;
   understood?: string[];
+  /** A short conversational answer the model wrote from retrieved items. */
+  reply?: string;
+  /** What the vector search found for this question, most similar first. */
+  retrieval?: { title: string; kind: 'policy' | 'care' | 'stage'; similarity: number }[];
   regional?: RegionalAnswer;
   careMatches?: CareMatch[];
 };
