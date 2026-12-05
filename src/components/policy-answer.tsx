@@ -1,5 +1,6 @@
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { BookOpenCheck, Check, ChevronDown, Clipboard, ExternalLink, Landmark } from 'lucide-react';
+import { ArrowRight, BookOpen, BookOpenCheck, Check, ChevronDown, Clipboard, ExternalLink, FileText, Landmark, MapPin, Sparkles } from 'lucide-react';
 import { bokjiro, officialGuide, type Answer } from '@/lib/content';
 
 export function PolicyAnswer({ answer }: { answer: Answer }) {
@@ -26,6 +27,13 @@ export function PolicyAnswer({ answer }: { answer: Answer }) {
         <span className="answer-mode"><BookOpenCheck size={17} aria-hidden="true" /> {answer.mode === 'ai' ? '공식 자료 기반 AI 안내' : '공식 자료 안내'}</span>
       </div>
 
+      {answer.understood && answer.understood.length > 0 && (
+        <div className="understood" aria-label="질문에서 이해한 내용">
+          <span className="understood-label"><Sparkles size={15} aria-hidden="true" /> 질문에서 이해한 내용</span>
+          <ul>{answer.understood.map((item) => <li key={item}>{item}</li>)}</ul>
+        </div>
+      )}
+
       <article className="result-card">
         <h3>확인된 내용</h3>
         {answer.claims.length ? answer.claims.map(({ text, source }, index) => (
@@ -37,6 +45,44 @@ export function PolicyAnswer({ answer }: { answer: Answer }) {
         {firstSource && <a className="card-source policy-original-link" href={firstSource.url} target="_blank" rel="noreferrer">공식 원문 보기 <ExternalLink size={15} aria-hidden="true" /><span className="sr-only"> ({firstSource.title}, 새 창)</span></a>}
         {answer.warning && <p className="notice">{answer.warning}</p>}
       </article>
+
+      {answer.regional && (
+        <article className="result-card">
+          <p className="finder-result-label"><MapPin size={16} aria-hidden="true" /> {answer.regional.live ? '지자체 복지서비스 조회 결과' : '복지로에서 확인한 공식 자료'}</p>
+          <h3>{answer.regional.place} 위탁가정 지원사업</h3>
+          {answer.regional.programs.length ? (
+            <ul className="answer-reference-list regional-inline">
+              {answer.regional.programs.map(({ id, title, scope, description, department, href }) => (
+                <li className="claim" key={id}>
+                  <a className="card-source" href={href} target="_blank" rel="noreferrer"><FileText size={15} aria-hidden="true" /> {title} <ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (복지로 공식 원문, 새 창)</span></a>
+                  {description && <p>{description}</p>}
+                  <p className="answer-note">{scope}{department ? ` · ${department}` : ''}</p>
+                </li>
+              ))}
+            </ul>
+          ) : <p>앱에서 확인한 이 지역 사업이 아직 없어요. 복지로에서 ‘가정위탁’을 검색하거나 지역 센터에 문의해 보세요.</p>}
+          <p className="answer-note">{answer.regional.live ? '' : `${answer.regional.checkedOn.replaceAll('-', '.')} 복지로 공개 목록 기준이에요. `}지원 대상과 신청 방법은 공식 원문에서 확인해 주세요.</p>
+          <div className="inline-actions">
+            <Link href={answer.regional.pageHref}>지역별 지원 화면에서 보기 <ArrowRight size={15} aria-hidden="true" /></Link>
+            <a href={answer.regional.moreHref} target="_blank" rel="noreferrer">복지로에서 더 찾아보기 <ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a>
+          </div>
+        </article>
+      )}
+
+      {answer.careMatches && answer.careMatches.length > 0 && (
+        <article className="result-card">
+          <p className="finder-result-label"><BookOpen size={16} aria-hidden="true" /> 함께 보면 좋은 육아길잡이</p>
+          <ul className="answer-reference-list regional-inline">
+            {answer.careMatches.map(({ href, title, label, summary }) => (
+              <li className="claim" key={href}>
+                <Link className="card-source" href={href}>{title} <ArrowRight size={15} aria-hidden="true" /></Link>
+                <p>{summary}</p>
+                <p className="answer-note">{label}</p>
+              </li>
+            ))}
+          </ul>
+        </article>
+      )}
 
       <article className="result-card">
         <h3>내가 확인할 점</h3>

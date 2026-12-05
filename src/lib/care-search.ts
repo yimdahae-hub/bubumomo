@@ -74,6 +74,17 @@ function stageResult({ age, stage }: AgeMatch, text: string): CareMatch | undefi
   return { title: entry.title, label: entry.label, summary: section[0], href: '/care?age=' + age + '&stage=' + entry.id + '#' + age + '-stage-detail' };
 }
 
+export function careCardMatch(id: string): CareMatch | undefined {
+  const card = cardsById.get(id);
+  if (!card) return;
+  return {
+    title: card.title,
+    label: ageLabels.get(card.age) || '육아길잡이',
+    summary: card.steps[0],
+    href: '/care?age=' + card.age + '&card=' + card.id + '#' + card.id,
+  };
+}
+
 export function searchCare(question: string): CareFinderAnswer | null {
   const text = question.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '');
   if (policyTerms.test(text)) return null;
@@ -84,14 +95,8 @@ export function searchCare(question: string): CareFinderAnswer | null {
   const matches: CareMatch[] = [];
   const referencedCards = new Set(matchedTopics.flatMap(({ cards }) => cards));
   for (const id of referencedCards) {
-    const card = cardsById.get(id);
-    if (!card || (age && card.age !== age.age)) continue;
-    matches.push({
-      title: card.title,
-      label: ageLabels.get(card.age) || '육아길잡이',
-      summary: card.steps[0],
-      href: '/care?age=' + card.age + '&card=' + card.id + '#' + card.id,
-    });
+    const match = careCardMatch(id);
+    if (match && (!age || cardsById.get(id)?.age === age.age)) matches.push(match);
   }
 
   if (age && (wantsDevelopment || !matches.length)) {

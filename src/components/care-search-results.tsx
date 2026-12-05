@@ -9,7 +9,7 @@ export function CareSearchResults({ answer }: { answer: CareFinderAnswer }) {
 
   return (
     <section className="results" ref={result} tabIndex={-1} aria-labelledby="care-results-heading">
-      <div className="result-header"><h2 id="care-results-heading">찾은 육아길잡이</h2></div>
+      <div className="result-header"><h2 id="care-results-heading">찾은 육아길잡이</h2>{answer.mode === 'ai' && <span className="answer-mode"><BookOpen size={17} aria-hidden="true" /> AI가 고른 육아길잡이</span>}</div>
       {answer.needsAge && <p className="answer-note">질문에 아이의 나이를 함께 적으면 관련 내용을 더 좁혀볼 수 있어요.</p>}
       {answer.matches.map(({ href, title, label, summary }) => (
         <article className="result-card finder-result" key={href}>

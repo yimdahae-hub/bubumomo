@@ -18,6 +18,7 @@ export const finderExamples = [
   ...examples,
   { id: 'school-lunch', title: '초1 아이가 급식 시간을 힘들어해요', question: '초1 아이가 급식 시간을 힘들어해요.' },
   { id: 'infant-rolling', title: '5개월 아기가 뒤집으려다 멈춰요', question: '5개월 아기가 뒤집으려다 멈춰요.' },
+  { id: 'region-all', title: '부산 남구에서 초1 아이를 키워요', question: '부산 남구에서 초1 위탁아동을 키우는데 받을 수 있는 지원이 있을까요?' },
 ] as const;
 
 export const ages = [
@@ -65,6 +66,17 @@ export type Citation = Pick<PolicySource, 'id' | 'title' | 'agency' | 'section' 
 
 export type WelfareItem = { id: string; title: string; description: string; url: string };
 
+export type RegionalAnswer = {
+  place: string;
+  live: boolean;
+  checkedOn: string;
+  programs: { id: string; title: string; scope: string; description?: string; department?: string; href: string }[];
+  moreHref: string;
+  pageHref: string;
+};
+
+export type CareMatch = { title: string; label: string; summary: string; href: string };
+
 export type Answer = {
   status: 'answered' | 'insufficient';
   mode: 'ai' | 'reference';
@@ -74,12 +86,14 @@ export type Answer = {
   warning?: string;
   welfareItems?: WelfareItem[];
   welfareUnavailable?: boolean;
+  understood?: string[];
+  regional?: RegionalAnswer;
+  careMatches?: CareMatch[];
 };
-
-export type CareMatch = { title: string; label: string; summary: string; href: string };
 
 export type CareFinderAnswer = {
   kind: 'care';
+  mode?: 'ai';
   matches: CareMatch[];
   needsAge?: boolean;
   browse?: { label: string; href: string };

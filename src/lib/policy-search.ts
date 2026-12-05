@@ -2,6 +2,7 @@ import records from '@/data/policy-sources.json';
 import type { Answer, Citation, PolicySource } from '@/lib/content';
 
 const sources: PolicySource[] = records;
+export const policySources: readonly PolicySource[] = sources;
 const compact = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const synonyms = [
   [/지원받|받을수있는지원|어떤지원|혜택|보조금/u, ' 지원 혜택 양육보조금'],
