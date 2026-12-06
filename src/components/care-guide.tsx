@@ -5,12 +5,12 @@ import { useState } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, ExternalLink, FilterX, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { hasDevelopmentGuide } from '@/data/development-guides';
 import { schoolCareSources } from '@/data/school-care';
-import { ages, topics, type CareCard } from '@/lib/content';
+import { ageChoices, ages, inAgeChoice, topics, type CareCard } from '@/lib/content';
 import { DevelopmentGuide } from './development-guide';
 
 const ageGuidance: Record<string, { title: string; cardsTitle: string; source: CareCard['source']; items: { title: string; body: string; cardId: string }[] }> = {
   'before-school': {
-    title: '입학 전 7세, 집에서 해볼 준비',
+    title: '초등학교 입학 전, 집에서 해볼 준비',
     cardsTitle: '집에서 연습하기',
     source: schoolCareSources.preparation,
     items: [
@@ -37,7 +37,7 @@ export function CareGuide({ cards, initialAge, initialStage, initialCard }: { ca
   const showDevelopment = hasDevelopmentGuide(age);
   const topicsBelowGuide = showDevelopment && age !== 'infant';
   const ageLabel = ages.find((item) => item.id === age)?.label;
-  const available = cards.filter((card) => (!age || card.age === age) && (!topic || card.topic === topic));
+  const available = cards.filter((card) => (!age || inAgeChoice(age, card.age)) && (!topic || card.topic === topic));
   const linkedCard = age === initialAge && !topic ? initialCard : undefined;
   const overview = ageGuidance[age];
   const cardsTitle = topicsBelowGuide ? `${ageLabel} 상황별 돌봄` : overview?.cardsTitle ?? '이럴 때 어떻게 할까요?';
@@ -59,10 +59,10 @@ export function CareGuide({ cards, initialAge, initialStage, initialCard }: { ca
   return (
     <>
       <div className="filters">
-        <div className="filter-heading"><h2><SlidersHorizontal size={19} aria-hidden="true" /> 연령별 돌봄 찾기</h2>{(age || topic) && <button type="button" className="text-link" onClick={reset}><RotateCcw size={15} aria-hidden="true" /> 선택 초기화</button>}</div>
+        <div className="filter-heading"><h2><SlidersHorizontal size={19} aria-hidden="true" /> 연령별 돌봄 안내</h2>{(age || topic) && <button type="button" className="text-link" onClick={reset}><RotateCcw size={15} aria-hidden="true" /> 선택 초기화</button>}</div>
         <fieldset><legend>아이의 연령</legend><div className="filter-options">
           <button type="button" aria-pressed={!age} onClick={() => setAge('')} className="chip">모든 연령</button>
-          {ages.map((item) => <button type="button" key={item.id} aria-pressed={age === item.id} onClick={() => { setAge(item.id); setTopic(''); }} className="chip">{item.label}</button>)}
+          {ageChoices.map((item) => <button type="button" key={item.id} aria-pressed={age === item.id} onClick={() => { setAge(item.id); setTopic(''); }} className="chip">{item.label}</button>)}
         </div></fieldset>
         {!showDevelopment && topicPicker}
       </div>

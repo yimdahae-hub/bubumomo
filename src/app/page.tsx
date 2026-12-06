@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Baby, BookOpen, FileCheck2, HandCoins, HouseHeart, Landmark, MapPin, MessageSquareText, NotebookPen, Phone, Sprout, WalletCards } from 'lucide-react';
 import { HomeQuestion } from '@/components/home-question';
 import { HomeStage } from '@/components/home-stage';
-import { ages, brandName, examples, finderName, supportPhone, supportTel } from '@/lib/content';
+import { ageChoices, brandName, examples, finderName, supportPhone, supportTel } from '@/lib/content';
 
 const policyIcons = { apply: FileCheck2, bank: WalletCards, support: HandCoins, return: HouseHeart };
 const ageIcons = { infant: Baby, toddler: Sprout, preschool: BookOpen, 'before-school': BookOpen, school: BookOpen };
@@ -47,9 +47,9 @@ export default function Home() {
         </section>
         <div className="home-aside">
           <section className="dashboard-panel" aria-labelledby="care-by-age">
-            <div className="panel-heading"><h2 id="care-by-age">우리 아이 나이에 맞는 돌봄</h2><Link href="/care" className="text-link">전체 보기</Link></div>
+            <div className="panel-heading"><h2 id="care-by-age">연령별 돌봄 안내</h2><Link href="/care" className="text-link">전체 보기</Link></div>
             <div className="age-links">
-              {ages.map(({ id, name, label }) => {
+              {ageChoices.map(({ id, name, label }) => {
                 const Icon = ageIcons[id];
                 return <Link key={id} href={`/care?age=${id}`}><Icon size={20} aria-hidden="true" /><span><strong>{label}</strong><small>{name}</small></span></Link>;
               })}

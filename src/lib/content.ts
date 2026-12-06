@@ -25,9 +25,13 @@ export const ages = [
   { id: 'infant', label: '0~11개월', name: '영아기' },
   { id: 'toddler', label: '1~2세', name: '걸음마기' },
   { id: 'preschool', label: '3~6세', name: '유아기' },
-  { id: 'before-school', label: '7세', name: '초등학교 입학 준비' },
-  { id: 'school', label: '8세', name: '초등 1학년' },
+  { id: 'before-school', label: '7~8세', name: '입학 준비와 초등 1학년' },
+  { id: 'school', label: '7~8세', name: '초등 1학년' },
 ] as const;
+
+/** What a carer picks from. Entering school and the first school year are shown as one band, 7~8세. */
+export const ageChoices = ages.filter(({ id }) => id !== 'school');
+export const inAgeChoice = (choice: string, age: string) => choice === age || (choice === 'before-school' && age === 'school');
 
 export const topics = [
   { id: 'play', title: '놀이' },

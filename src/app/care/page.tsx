@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: '육아길잡이' };
 
 export default async function CarePage({ searchParams }: { searchParams: Promise<{ age?: string; stage?: string; card?: string }> }) {
   const { age, stage, card } = await searchParams;
-  const initialAge = ages.find(({ id }) => id === age)?.id || '';
+  const initialAge = ages.find(({ id }) => id === (age === 'school' ? 'before-school' : age))?.id || '';
   const initialStage = hasDevelopmentGuide(initialAge) ? developmentStages[initialAge].find(({ id }) => id === stage)?.id : undefined;
   const initialCard = careCards.find(({ id, age: cardAge }) => id === card && cardAge === initialAge)?.id;
 
