@@ -378,3 +378,29 @@ main:focus, .results:focus { outline: 0; }
 .excerpt summary { cursor: pointer; font-weight: 700; display: flex; gap: .5rem; align-items: baseline; justify-content: space-between; }
 .excerpt-page { color: var(--muted); font-size: .85rem; font-weight: 500; white-space: nowrap; }
 .excerpt-text { margin: .55rem 0 0; white-space: pre-wrap; font-size: .9rem; line-height: 1.6; color: var(--ink-soft, inherit); overflow-wrap: anywhere; }
+
+.home-today .today-edit { display: inline-flex; align-items: center; gap: .25rem; background: none; border: 0; cursor: pointer; font: inherit; }
+.today-body { display: grid; gap: .6rem; }
+.today-together { margin: 0; color: var(--muted); font-size: .92rem; }
+.today-together strong { color: var(--accent-dark); }
+.today-card { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .7rem .75rem; border: 1px solid #eddfd3; border-radius: 12px; background: #fff8f2; text-decoration: none; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.today-card:hover { background: var(--accent-soft); border-color: #dcb8a6; }
+.today-card > span:nth-child(2) { flex: 1; min-width: 0; }
+.today-card strong, .today-card small { display: block; }
+.today-card strong { font-size: .96rem; font-weight: 800; letter-spacing: -.026em; }
+.today-card small { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.today-card > svg { color: var(--accent); flex: none; }
+.today-tip { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.5; color: var(--ink); }
+.today-region { border-top: 1px solid var(--line); padding-top: .55rem; display: grid; gap: .1rem; }
+.today-region-name { margin: 0 0 .1rem; display: flex; align-items: center; gap: .3rem; font-weight: 800; font-size: .92rem; }
+.today-region-name svg { color: var(--accent); }
+.today-region .text-link { display: inline-flex; align-items: center; gap: .25rem; margin-top: .3rem; }
+.today-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.today-fields label { display: grid; gap: .25rem; font-size: .84rem; font-weight: 700; color: var(--muted); min-width: 0; }
+.today-fields input, .today-fields select { width: 100%; min-height: 44px; padding: .45rem .6rem; border: 1px solid #dccabd; border-radius: 10px; background: var(--white); font: inherit; font-size: .95rem; color: var(--ink); }
+.today-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .7rem; }
+.today-actions small { color: var(--muted); font-size: .8rem; }
+
+.household-toggle { display: flex; align-items: center; gap: .5rem; margin: .55rem 0 .1rem; padding: .5rem .7rem; border: 1px dashed #dcb8a6; border-radius: 10px; background: #fff8f2; font-size: .9rem; cursor: pointer; }
+.household-toggle input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.household-toggle strong { color: var(--accent-dark); margin-left: .25rem; }

@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AlertCircle, ExternalLink, LoaderCircle, MessageCircle, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
+import { ageInWords, monthsSince } from '@/lib/child-stage';
 import { finderExamples, officialGuide, type FinderAnswer } from '@/lib/content';
+import { useHousehold } from '@/lib/household';
+import { regionLabel } from '@/lib/regions';
 import { CareSearchResults } from './care-search-results';
 import { PolicyAnswer } from './policy-answer';
 import { useQuestionDraft } from './question-draft';
@@ -16,6 +19,10 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const submitted = useRef(false);
+  const { profile, region } = useHousehold();
+  const [personal, setPersonal] = useState(true);
+  const months = profile.birthday ? monthsSince(profile.birthday) : undefined;
+  const householdLabel = [region && regionLabel(region), months !== undefined && ageInWords(months)].filter(Boolean).join(' · ');
 
   useEffect(() => { if (draft) setDraft(''); }, [draft, setDraft]);
 
@@ -35,8 +42,8 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
 
     try {
       const response = await fetch('/api/ask', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: asked, history }),
-        signal: AbortSignal.timeout(24000),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: asked, history, ...(personal && householdLabel ? { household: { province: region?.province, district: region?.district, months } } : {}) }),
+        signal: AbortSignal.timeout(45000),
       });
       if (response.status === 429) throw new Error('질문이 잠시 많아요. 1분 뒤 다시 시도해 주세요.');
       const data = await response.json();
@@ -86,7 +93,8 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
         </>}
         <div className="label-row"><label htmlFor="policy-question">{started ? '더 궁금한 점이 있나요?' : '무엇이 궁금하세요?'}</label><span>{question.length}/240</span></div>
         <textarea id="policy-question" ref={input} name="question" value={question} maxLength={240} minLength={3} required disabled={busy} rows={started ? 2 : 4} placeholder={started ? '예: 그럼 신청할 때 필요한 서류는요?' : '예: 위탁아동 통장 서류가 궁금해요. / 초1 아이가 급식 시간을 힘들어해요.'} onChange={(event) => setQuestion(event.target.value)} aria-describedby="question-privacy" />
-        <p className="privacy" id="question-privacy"><ShieldCheck size={18} /> 이름, 생년월일, 연락처, 보호 사유는 입력하지 마세요. AI 연결 시 질문은 외부 AI로 전달돼요. 앱에는 질문과 답변을 기록하지 않아요.</p>
+        {householdLabel && <label className="household-toggle"><input type="checkbox" checked={personal} disabled={busy} onChange={(event) => setPersonal(event.target.checked)} /> <span>우리 집 정보로 답하기 <strong>{householdLabel}</strong></span></label>}
+        <p className="privacy" id="question-privacy"><ShieldCheck size={18} /> 이름, 생년월일, 연락처, 보호 사유는 입력하지 마세요. AI 연결 시 질문은 외부 AI로 전달돼요. 우리 집 정보를 켜면 지역과 아이 나이(개월 수)만 함께 전달하고, 이름과 생일은 보내지 않아요. 앱에는 질문과 답변을 기록하지 않아요.</p>
         <button type="submit" className="button primary" disabled={busy || question.trim().length < 3}>
           {busy ? <LoaderCircle className="spinning" size={19} /> : <MessageCircle size={19} />}{busy ? '관련 자료를 찾고 있어요' : started ? '물어보기' : '자료 찾기'}
         </button>

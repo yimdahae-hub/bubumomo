@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Baby, BookOpen, ExternalLink, FileCheck2, HandCoins, HouseHeart, Landmark, MessageSquareText, NotebookPen, Phone, Sprout, WalletCards } from 'lucide-react';
 import { HomeQuestion } from '@/components/home-question';
+import { HomeToday } from '@/components/home-today';
 import { ages, brandName, examples, finderName, officialGuide, supportPhone, supportTel } from '@/lib/content';
 
 const policyIcons = { apply: FileCheck2, bank: WalletCards, support: HandCoins, return: HouseHeart };
@@ -43,6 +44,7 @@ export default function Home() {
           </div>
         </section>
         <div className="home-aside">
+          <HomeToday />
           <section className="dashboard-panel" aria-labelledby="care-by-age">
             <div className="panel-heading"><h2 id="care-by-age">연령별 돌봄</h2><Link href="/care" className="text-link">전체 보기</Link></div>
             <div className="age-links">

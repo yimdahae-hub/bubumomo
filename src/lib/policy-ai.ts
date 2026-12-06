@@ -172,7 +172,7 @@ reply: 질문에 대한 답을 두 문장에서 다섯 문장으로 쓰세요. �
 usedIds: reply의 근거로 쓴 documents의 id를 중요한 순서로 최대 네 개. 쓰지 않은 자료는 넣지 마세요.
 topic: 제도·지원·서류·절차 질문이면 policy, 돌봄이나 발달 질문이면 care, 둘 다면 both, 가정위탁이나 육아와 관계없으면 other.
 status: 자료가 질문에 직접 답하면 answered, 일부만 답하거나 개별 사정·지역 금액처럼 기관 확인이 필요하면 insufficient.
-province, district: 질문이나 history에 사는 지역이 나오고 지원이나 제도를 묻는 경우 province는 목록에서 고르고 district에 시·군·구 이름을 적으세요. 아니면 둘 다 빈 문자열.
+province, district: 질문이나 history, 또는 question 끝의 '보호자가 저장해 둔 정보'에 사는 지역이 나오고 지원이나 제도를 묻는 경우 province는 목록에서 고르고 district에 시·군·구 이름을 적으세요. 아니면 둘 다 빈 문자열.
 ageId: 아이의 나이나 학년을 알 수 있으면 infant(0~11개월), toddler(1~2세), preschool(3~6세), before-school(입학 전 7세), school(초등학생) 중 하나, 모르면 빈 문자열.
 checks: topic이 policy나 both일 때 담당 기관에서 확인해야 할 조건을 쉬운 문장으로 최대 두 개. 아니면 비우세요. 숫자를 넣지 마세요.
 inquiry: topic이 policy나 both일 때 담당 기관에 바로 물어볼 수 있는 질문 하나. 아니면 빈 문자열. 숫자나 개인 정보를 넣지 마세요.`;

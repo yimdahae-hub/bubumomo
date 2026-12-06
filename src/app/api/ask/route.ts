@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { answerQuestion } from '@/lib/answer';
+import { ageInWords } from '@/lib/child-stage';
 import type { ChatTurn } from '@/lib/policy-ai';
+import { getRegion, regionLabel } from '@/lib/regions';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -61,5 +63,11 @@ export async function POST(request: NextRequest) {
     return asked && !markers.test(asked) ? [{ question: asked, reply: turn.reply.normalize('NFKC').trim().slice(0, 700) }] : [];
   });
 
-  return response(await answerQuestion(question, history));
+  // What the carer saved on their device and chose to add: only a region from the known list and an age in whole months.
+  const saved = input && typeof input === 'object' && 'household' in input && input.household && typeof input.household === 'object' ? input.household as Record<string, unknown> : {};
+  const region = getRegion(String(saved.province ?? ''), String(saved.district ?? ''));
+  const months = Number.isInteger(saved.months) && Number(saved.months) >= 0 && Number(saved.months) < 300 ? Number(saved.months) : undefined;
+  const household = region || months !== undefined ? { region, months, note: [region && `사는 곳 ${regionLabel(region)}`, months !== undefined && `아이 나이 ${ageInWords(months)}`].filter(Boolean).join(', ') } : undefined;
+
+  return response(await answerQuestion(question, history, household));
 }

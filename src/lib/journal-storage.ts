@@ -128,3 +128,7 @@ export async function prepareJournalPhoto(file: File): Promise<Blob> {
     URL.revokeObjectURL(url);
   }
 }
+
+export async function loadJournalProfile() {
+  return await runJournalTransaction<JournalProfile | undefined>('settings', 'readonly', (store) => store.get('profile')) || emptyJournalProfile;
+}
