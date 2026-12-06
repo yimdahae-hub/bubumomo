@@ -47,7 +47,9 @@ export type Household = { region?: Region; months?: number; note: string };
 export async function answerQuestion(question: string, history: ChatTurn[] = [], household?: Household): Promise<FinderAnswer> {
   let plan: QuestionPlan | null = null;
   let warning = aiConfigured() ? undefined : 'AI 연결 전에는 검토한 공식 자료를 보여드려요.';
-  const hits = await retrieve(question, history, household?.note);
+  // Guides are filed by age band ("0~11개월", "3~5세"), so the search also gets the band the child's months fall in.
+  const band = household?.months === undefined ? '' : household.months < 12 ? '0~11개월 아기' : household.months < 24 ? '12~23개월 아이' : household.months < 36 ? '24~35개월 아이' : household.months < 84 ? `만 ${Math.floor(household.months / 12)}세 유아 3~5세` : '초등학생';
+  const hits = await retrieve(question, history, [household?.note, band].filter(Boolean).join(', '));
   // The model reads the saved region and age as part of the question; keyword fallbacks keep using the words the carer typed.
   const asked = household ? `${question}\n(보호자가 저장해 둔 정보: ${household.note})` : question;
   try {
