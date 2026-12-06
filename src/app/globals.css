@@ -459,3 +459,21 @@ body { font-weight: 400; letter-spacing: -.01em; }
 .home-question button.home-voice { flex: none; width: 42px; padding: 0; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-dark); }
 .home-question button.home-voice:hover { background: #f6ddd5; }
 .home-question button.home-voice.listening { background: var(--accent); color: #fff; }
+
+/* Home by stage */
+.home-stage-area { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.home-stage-area:empty { display: none; }
+.home-stage h2 { margin: 0; }
+.home-stage-lead { margin: .35rem 0 .9rem; color: var(--muted); }
+.stage-options { display: grid; gap: .6rem; }
+.stage-options button { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 62px; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--ink); font: inherit; font-size: 1.02rem; font-weight: 620; text-align: left; cursor: pointer; }
+.stage-options button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.stage-options button > span:nth-child(2) { flex: 1; }
+.stage-options svg:last-child { color: var(--muted); flex: none; }
+.stage-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-dark); }
+.stage-questions { list-style: none; margin: 0 0 .9rem; padding: 0; }
+.stage-questions li { border-top: 1px solid var(--line); }
+.stage-questions button { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; min-height: 50px; padding: .6rem .1rem; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 560; text-align: left; cursor: pointer; }
+.stage-questions button:hover { color: var(--accent-dark); }
+.stage-questions svg { flex: none; color: var(--muted); }
+.stage-link { display: inline-flex; }
