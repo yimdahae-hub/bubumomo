@@ -52,7 +52,7 @@ export default async function AboutPage() {
         </section>
         <section className="about-panel about-transition" id="changes" aria-labelledby="care-transition-title">
           <h2 id="care-transition-title"><MessageCircleQuestion size={22} aria-hidden="true" /> 아이의 생활이 달라질 때</h2>
-          <p>아이나 위탁가정의 생활에 변화가 생기면 담당 가정위탁지원센터에 먼저 알려 주세요. 센터가 필요한 절차와 지원을 함께 살펴봐요.</p>
+          <p>아이나 위탁가정의 생활에 변화가 생기면 담당 가정위탁지원센터에 먼저 알려 주세요.</p>
           <ul className="transition-list">
             <li><strong>아이가 원가정으로 돌아갈 때</strong><span>아이에게 언제, 어떻게 알려주면 좋을지 센터와 함께 준비해요.</span></li>
             <li><strong>위탁가정이 이사할 때</strong><span>주소가 바뀌면 담당 지자체와 지원 절차가 달라질 수 있어요.</span></li>
