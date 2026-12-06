@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageIcon } from '@/components/page-icon';
 import Link from 'next/link';
 import { ExternalLink, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { AskForm } from '@/components/ask-form';
@@ -23,7 +24,7 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
   return (
     <div className="container inner-page">
       <header className="page-heading">
-        <h1>{finderName}</h1>
+        <h1><PageIcon page="ask" />{finderName}</h1>
         <p>평소 쓰는 말로 공식 정책과 육아길잡이를 찾거나, 우리 지역의 위탁가정 지원을 확인해 보세요.</p>
       </header>
       <div className="page-grid">

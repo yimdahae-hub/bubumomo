@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageIcon } from '@/components/page-icon';
 import { Phone } from 'lucide-react';
 import { CenterList } from '@/components/center-list';
 import { fosterCentersCheckedSource } from '@/data/foster-centers';
@@ -10,7 +11,7 @@ export default function Centers() {
   return (
     <div className="container centers">
       <header className="page-heading">
-        <div><h1>지역 센터 찾기</h1><p>가정위탁 신청과 상담, 양육 중 어려움은 우리 지역 가정위탁지원센터에서 도와드려요.</p></div>
+        <div><h1><PageIcon page="centers" />지역 센터 찾기</h1><p>가정위탁 신청과 상담, 양육 중 어려움은 우리 지역 가정위탁지원센터에서 도와드려요.</p></div>
       </header>
       <a href={supportTel} className="center-hotline"><Phone size={22} aria-hidden="true" /><span><strong>전국 대표전화 {supportPhone}</strong><small>어느 센터인지 모르겠다면 여기로 전화하세요.</small></span></a>
       <CenterList />

@@ -1,18 +1,12 @@
 import Link from 'next/link';
-import { Baby, BookOpen, FileCheck2, HandCoins, HouseHeart, Landmark, MapPin, MessageSquareText, NotebookPen, Phone, Sprout, WalletCards } from 'lucide-react';
+import { Baby, BookOpen, FileCheck2, HandCoins, HouseHeart, MapPin, Phone, Sprout, WalletCards } from 'lucide-react';
 import { HomeQuestion } from '@/components/home-question';
 import { HomeStage } from '@/components/home-stage';
-import { ageChoices, brandName, examples, finderName, supportPhone, supportTel } from '@/lib/content';
+import { ageChoices, brandName, examples, supportPhone, supportTel } from '@/lib/content';
 
 const policyIcons = { apply: FileCheck2, bank: WalletCards, support: HandCoins, return: HouseHeart };
 const ageIcons = { infant: Baby, toddler: Sprout, preschool: BookOpen, 'before-school': BookOpen, school: BookOpen };
 const policyDescriptions = { apply: '신청 기관과 절차', bank: '계좌 개설과 제출 서류', support: '양육보조금과 지역별 지원', return: '복귀 신청과 결정 절차' };
-const shortcuts = [
-  { id: 'policy', href: '/ask', label: finderName, icon: MessageSquareText },
-  { id: 'care', href: '/care', label: '육아길잡이', icon: BookOpen },
-  { id: 'journal', href: '/journal', label: '우리의 기록', icon: NotebookPen },
-  { id: 'about', href: '/about', label: '가정위탁 안내', icon: Landmark },
-];
 
 export default function Home() {
   return (
@@ -21,15 +15,6 @@ export default function Home() {
         <h1>{brandName}</h1>
         <p>가정위탁 가족을 위한 길잡이</p>
       </header>
-
-      <nav className="home-shortcuts" aria-label="홈 바로가기">
-        {shortcuts.map(({ id, href, label, icon: Icon }) => (
-          <Link key={id} href={href} className={`home-shortcut ${id}`}>
-            <span className="shortcut-icon"><Icon size={24} strokeWidth={1.85} aria-hidden="true" /></span>
-            <span>{label}</span>
-          </Link>
-        ))}
-      </nav>
 
       <div className="home-stage-area"><HomeStage /></div>
 

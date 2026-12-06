@@ -1,5 +1,6 @@
 'use client';
 
+import { PageIcon } from '@/components/page-icon';
 import { CalendarDays, Download, Image as ImageIcon, LockKeyhole, Upload, MessageSquareText, NotebookPen, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { childOn, dateKey, dateLabel, emptyJournalProfile, groupJournalEntries, monthLabel, type JournalEntry, type JournalProfile, type PastChild } from '@/lib/journal';
@@ -149,7 +150,7 @@ export function JournalBoard() {
   return (
     <>
       <header className="page-heading journal-heading">
-        <div><h1>우리의 기록</h1><p>오늘 함께한 순간을 한 줄이나 사진으로 남겨보세요.</p></div>
+        <div><h1><PageIcon page="journal" />우리의 기록</h1><p>오늘 함께한 순간을 한 줄이나 사진으로 남겨보세요.</p></div>
         <button type="button" className="button primary" disabled={loadState !== 'ready' || Boolean(draft) || deleting || loadingDates} onClick={() => openDraft({ date: today })}><Plus size={19} aria-hidden="true" /> 기록 남기기</button>
       </header>
       <p className="journal-local"><LockKeyhole size={16} aria-hidden="true" /> 기록과 사진은 이 휴대폰(브라우저)에만 저장돼요. 브라우저 데이터를 지우거나 다른 기기에서 열면 보이지 않아요.</p>

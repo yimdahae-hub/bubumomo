@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageIcon } from '@/components/page-icon';
 import Link from 'next/link';
 import { BookOpenCheck, ExternalLink, HeartHandshake, Landmark, MessageCircleQuestion, Phone, ShieldCheck } from 'lucide-react';
 import { connection } from 'next/server';
@@ -18,7 +19,7 @@ export default async function AboutPage() {
   return (
     <div className="container inner-page">
       <header className="page-heading">
-        <h1>가정위탁 알아보기</h1>
+        <h1><PageIcon page="about" />가정위탁 알아보기</h1>
         <p>가정위탁을 처음 알아보는 분과 이미 아이를 돌보고 있는 가족을 위한 안내예요.</p>
       </header>
       <div className="about-grid">

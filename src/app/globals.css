@@ -549,3 +549,13 @@ body { font-weight: 400; letter-spacing: -.01em; }
 .journal-failed p { margin: 0; }
 .journal-failed .button { justify-self: start; }
 .journal-failed small { color: var(--muted); }
+
+/* Page badges */
+.home-heading h1, .page-heading h1 { display: flex; align-items: center; gap: .6rem; }
+.page-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; color: var(--accent-dark); background: #f7e1d5; }
+.page-icon.home { color: #fff; background: var(--accent); }
+.page-icon.care { color: #765019; background: #fbedd0; }
+.page-icon.journal { color: #774559; background: #f6e5eb; }
+.page-icon.about { color: #684458; background: #f1e5ed; }
+.page-icon.centers { color: #2f6b55; background: #e0f1ea; }
+@media (max-width: 520px) { .page-icon { width: 40px; height: 40px; border-radius: 13px; } .page-icon svg { width: 21px; height: 21px; } }

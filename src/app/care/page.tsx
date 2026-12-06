@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageIcon } from '@/components/page-icon';
 import { CareGuide } from '@/components/care-guide';
 import { careCards } from '@/data/care-cards';
 import { developmentStages, hasDevelopmentGuide } from '@/data/development-guides';
@@ -16,7 +17,7 @@ export default async function CarePage({ searchParams }: { searchParams: Promise
   return (
     <div className="container inner-page">
       <header className="page-heading">
-        <h1>육아길잡이</h1>
+        <h1><PageIcon page="care" />육아길잡이</h1>
         <p>아이의 나이에 맞춰, 일상에서 마주치는 상황과 바로 해볼 수 있는 방법을 살펴보세요.</p>
       </header>
       <CareGuide key={`${initialStage || initialAge}:${initialCard || ''}`} cards={careCards} initialAge={initialAge} initialStage={initialStage} initialCard={initialCard} />
