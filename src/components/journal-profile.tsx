@@ -27,8 +27,7 @@ export function JournalProfileCard({ profile, today, onSave, onFarewell }: { pro
       {!editing && !leaving && hasProfile && <button type="button" className="text-link journal-farewell-link" onClick={() => { setLeft(today); setLeaving(true); }}><HeartHandshake size={16} aria-hidden="true" /> 위탁자녀 추가</button>}
       {leaving && <div className="journal-farewell">
         <p><strong>새 위탁자녀를 추가할까요?</strong> {profile.nickname || '지금 아이'}의 기록과 사진은 ‘우리 집 위탁자녀’에 그대로 남고, 이어서 새 아이 정보를 입력할 수 있어요.</p>
-        <label className="journal-field"><span>{profile.nickname || '지금 아이'}와 함께한 마지막 날</span><input type="date" value={left} min={profile.arrival || undefined} max={today} onChange={(event) => setLeft(event.target.value)} /></label>
-        <div className="journal-form-actions"><button type="button" className="button outline" disabled={busy} onClick={() => setLeaving(false)}>취소</button><button type="button" className="button primary" disabled={busy || !left || left > today || Boolean(profile.arrival && left < profile.arrival)} onClick={async () => { setBusy(true); try { await onFarewell(left); setLeaving(false); } finally { setBusy(false); } }}>{busy ? '저장 중' : '추가하기'}</button></div>
+        <div className="journal-form-actions"><button type="button" className="button outline" disabled={busy} onClick={() => setLeaving(false)}>취소</button><button type="button" className="button primary" disabled={busy} onClick={async () => { setBusy(true); try { await onFarewell(left); setLeaving(false); } finally { setBusy(false); } }}>{busy ? '저장 중' : '추가하기'}</button></div>
       </div>}
       {editing && <JournalProfileForm profile={profile} today={today} onCancel={() => setEditing(false)} onSave={async (updated) => { await onSave(updated); setEditing(false); }} />}
     </section>
