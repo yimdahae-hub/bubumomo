@@ -50,9 +50,9 @@ export function JournalEditor({ entry, initialDate, initialNote, today, onCancel
     setError('');
     setSaving(true);
     try {
-      await onSave({ id: entry?.id || crypto.randomUUID(), createdAt: entry?.createdAt || Date.now(), date, note: note.trim(), photo });
-    } catch {
-      setError('기록을 저장하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해 주세요.');
+      await onSave({ id: entry?.id || (typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`), createdAt: entry?.createdAt || Date.now(), date, note: note.trim(), photo });
+    } catch (cause) {
+      setError(`기록을 저장하지 못했어요. 다시 시도해 주세요.${cause instanceof Error && cause.name ? ` (오류: ${cause.name})` : ''}`);
       setSaving(false);
     }
   }
@@ -63,7 +63,7 @@ export function JournalEditor({ entry, initialDate, initialNote, today, onCancel
       <label className="journal-field journal-date"><span>기록 날짜</span><input type="date" name="date" required max={today} defaultValue={entry?.date || initialDate} /></label>
       <label className="journal-field" htmlFor="journal-note"><span className="label-row"><span>오늘의 한 줄</span><small>{note.length}/{noteLimit}</small></span></label>
       <textarea id="journal-note" ref={noteField} value={note} maxLength={noteLimit} rows={3} onChange={(event) => setNote(event.target.value)} placeholder="함께 웃었던 일, 오늘 처음 해 본 일…" />
-      {photo && <div className="journal-attachment"><JournalPhoto photo={photo} alt="저장할 사진 미리보기" preview /><button type="button" className="text-link" disabled={busy} onClick={() => setPhoto(null)}><X size={15} aria-hidden="true" /> 사진 빼기</button></div>}
+      {photo && <div className="journal-attachment"><JournalPhoto photo={photo} alt="저장할 사진 미리보기" preview /><button type="button" className="text-link" disabled={busy} onClick={() => setPhoto(null)}><X size={15} aria-hidden="true" /> 사진 지우기</button></div>}
       <input hidden type="file" ref={cameraField} accept="image/*" capture="environment" onChange={choosePhoto} />
       <input hidden type="file" ref={libraryField} accept="image/*" onChange={choosePhoto} />
       <div className="journal-photo-actions">

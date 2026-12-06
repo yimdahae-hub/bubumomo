@@ -19,6 +19,20 @@ function connect() {
   });
 }
 
+/**
+ * iPhone browsers often refuse to store a Blob in IndexedDB, which made saving a record with a photo fail.
+ * Photos are therefore stored as plain bytes with their type and turned back into a Blob when read.
+ */
+type StoredEntry = Omit<JournalEntry, 'photo'> & { photo: Blob | ArrayBuffer | null; photoType?: string };
+
+async function toStored(entry: JournalEntry): Promise<StoredEntry> {
+  return entry.photo ? { ...entry, photo: await entry.photo.arrayBuffer(), photoType: entry.photo.type || 'image/jpeg' } : { ...entry, photo: null };
+}
+
+function fromStored({ photoType, ...entry }: StoredEntry): JournalEntry {
+  return { ...entry, photo: entry.photo instanceof ArrayBuffer ? new Blob([entry.photo], { type: photoType || 'image/jpeg' }) : entry.photo };
+}
+
 let created: Promise<void> | undefined;
 
 /**
@@ -106,7 +120,7 @@ export function loadJournalPage(month = '', before?: string) {
         days += 1;
         lastDay = day;
       }
-      entries.push(cursor.value as JournalEntry);
+      entries.push(fromStored(cursor.value as StoredEntry));
       cursor.continue();
     };
   });
@@ -143,7 +157,11 @@ export async function farewellChild(profile: JournalProfile, left: string) {
   }
   return past;
 }
-export const saveJournalEntry = (entry: JournalEntry) => (keepStorage(), runJournalTransaction('entries', 'readwrite', (store) => store.put(entry)));
+export async function saveJournalEntry(entry: JournalEntry) {
+  keepStorage();
+  const stored = await toStored(entry);
+  return runJournalTransaction('entries', 'readwrite', (store) => store.put(stored));
+}
 export const removeJournalEntry = (id: string) => runJournalTransaction('entries', 'readwrite', (store) => store.delete(id));
 
 export async function prepareJournalPhoto(file: File): Promise<Blob> {
@@ -190,7 +208,7 @@ const toDataUrl = (photo: Blob) => new Promise<string>((resolve, reject) => {
 export async function exportJournal() {
   const [profile, past, entries] = await Promise.all([
     loadJournalProfile(), loadPastChildren(),
-    runJournalTransaction<JournalEntry[]>('entries', 'readonly', (store) => store.getAll()),
+    runJournalTransaction<StoredEntry[]>('entries', 'readonly', (store) => store.getAll()).then((stored) => stored.map(fromStored)),
   ]);
   const backup: Backup = {
     app: 'bubumomo', version: 1, savedAt: new Date().toISOString(), profile, past,
@@ -229,11 +247,12 @@ export async function importJournal(file: File) {
   }
 
   keepStorage();
+  const stored = await Promise.all(entries.map(toStored));
   const database = await openJournal();
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction(['settings', 'entries'], 'readwrite');
-      for (const entry of entries) transaction.objectStore('entries').put(entry);
+      for (const entry of stored) transaction.objectStore('entries').put(entry);
       transaction.objectStore('settings').put(past, 'past');
       if (!hasChild(current) && hasChild(restored)) transaction.objectStore('settings').put(restored, 'profile');
       transaction.oncomplete = () => resolve();
