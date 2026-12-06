@@ -564,3 +564,8 @@ body { font-weight: 400; letter-spacing: -.01em; }
 .transition-list li { display: grid; gap: .1rem; padding: .7rem 0; border-top: 1px solid var(--line); }
 .transition-list li:first-child { border-top: 0; }
 .transition-list span { color: var(--muted); font-size: .93rem; }
+
+/* Home drawing */
+.home-hero { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; border-radius: 20px; background: linear-gradient(135deg, #fff5f0, #fdf3e3); }
+.home-art { flex: none; width: min(42%, 190px); height: auto; }
+@media (max-width: 520px) { .home-hero { padding: .8rem 1rem; } }

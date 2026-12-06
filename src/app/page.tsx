@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Baby, BookOpen, FileCheck2, HandCoins, HouseHeart, MapPin, Phone, Sprout, WalletCards } from 'lucide-react';
+import { HomeArt } from '@/components/home-art';
 import { HomeQuestion } from '@/components/home-question';
 import { HomeStage } from '@/components/home-stage';
 import { ageChoices, brandName, examples, supportPhone, supportTel } from '@/lib/content';
@@ -11,9 +12,12 @@ const policyDescriptions = { apply: '신청 기관과 절차', bank: '계좌 개
 export default function Home() {
   return (
     <div className="container home">
-      <header className="home-heading">
-        <h1>{brandName}</h1>
-        <p>가정위탁 가족을 위한 길잡이</p>
+      <header className="home-heading home-hero">
+        <div>
+          <h1>{brandName}</h1>
+          <p>가정위탁 가족을 위한 길잡이</p>
+        </div>
+        <HomeArt />
       </header>
 
       <div className="home-stage-area"><HomeStage /></div>
