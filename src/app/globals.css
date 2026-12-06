@@ -544,3 +544,8 @@ body { font-weight: 400; letter-spacing: -.01em; }
 .home-question input { flex: 1; width: auto; }
 .home-listening { flex-basis: 100%; margin: .2rem 0 .3rem; color: var(--accent-dark); font-size: .88rem; }
 @media (prefers-reduced-motion: reduce) { .voice-button.listening, .home-question button.home-voice.listening { animation: none; } }
+
+.journal-failed { display: grid; gap: .6rem; }
+.journal-failed p { margin: 0; }
+.journal-failed .button { justify-self: start; }
+.journal-failed small { color: var(--muted); }

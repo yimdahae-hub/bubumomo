@@ -19,6 +19,7 @@ export function JournalBoard() {
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [loadingDates, setLoadingDates] = useState(false);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [loadReason, setLoadReason] = useState('');
   const [draft, setDraft] = useState<Draft>();
   const [pendingDelete, setPendingDelete] = useState<string>();
   const [deleting, setDeleting] = useState(false);
@@ -38,7 +39,7 @@ export function JournalBoard() {
       setEntries(page.entries);
       setNextBefore(page.nextBefore);
       setLoadState('ready');
-    }, () => { if (current) setLoadState('failed'); });
+    }, (reason: unknown) => { if (current) { setLoadReason(reason instanceof Error ? reason.name : ''); setLoadState('failed'); } });
     return () => { current = false; };
   }, []);
 
@@ -158,7 +159,7 @@ export function JournalBoard() {
         <p>휴대폰을 바꾸기 전에 내려받아 두면, 새 휴대폰에서 불러올 수 있어요.</p>
       </div>}
       {loadState === 'loading' && <p className="dashboard-panel journal-loading" role="status">기록을 불러오는 중이에요.</p>}
-      {loadState === 'failed' && <p className="callout" role="alert">브라우저 저장소를 열지 못했어요. 저장 권한이나 브라우저 설정을 확인해 주세요.</p>}
+      {loadState === 'failed' && <div className="callout journal-failed" role="alert"><p><strong>이 화면에서는 기록을 저장할 수 없어요.</strong></p><p>카카오톡이나 다른 앱 안에서 열면 저장이 막히는 경우가 있어요. 오른쪽 아래 공유 버튼에서 <strong>‘Safari로 열기’</strong>(안드로이드는 ‘다른 브라우저로 열기’)를 눌러 다시 열어 주세요. 개인정보 보호(시크릿) 모드에서도 저장되지 않아요.</p><button type="button" className="button outline" onClick={() => location.reload()}>다시 시도</button>{loadReason && <small>오류: {loadReason}</small>}</div>}
       {loadState === 'ready' && <>
         <div className="journal-overview">
           <JournalProfileCard profile={profile} today={today} onSave={saveProfile} onFarewell={farewell} />

@@ -3,7 +3,7 @@ import { emptyJournalProfile, type JournalEntry, type JournalProfile, type PastC
 type Store = 'settings' | 'entries';
 const pageDays = 10;
 
-function openJournal() {
+function connect() {
   return new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open('bubumomo-journal', 2);
     request.onupgradeneeded = ({ oldVersion }) => {
@@ -14,8 +14,21 @@ function openJournal() {
       if (oldVersion < 2) request.transaction!.objectStore('entries').createIndex('recordDate', 'date');
     };
     request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('저장소가 다른 창에서 사용 중이에요.'));
     request.onsuccess = () => resolve(request.result);
   });
+}
+
+let created: Promise<void> | undefined;
+
+/**
+ * Several parts of a page read the journal at once. Some in-app browsers fail when connections race while the
+ * database is first being created, so the first connection is made alone and the rest wait for it.
+ */
+async function openJournal() {
+  created ??= connect().then((database) => database.close()).catch(() => new Promise<void>((resolve) => setTimeout(resolve, 400)));
+  await created;
+  return connect();
 }
 
 async function runJournalTransaction<T>(store: Store, mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>) {
