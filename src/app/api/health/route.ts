@@ -62,6 +62,10 @@ export async function GET(request: NextRequest) {
   };
   if (request.nextUrl.searchParams.get('probe') !== '1') return NextResponse.json(status, { headers: { 'Cache-Control': 'no-store' } });
 
+  // Shape of the stored key only: its length and the public prefix that shows which service issued it.
+  const raw = process.env.OPENAI_API_KEY ?? '';
+  const key = secret(raw);
+  const keyShape = { length: key.length, prefix: key.match(/^(?:sk-(?:proj|svcacct|admin|ant|or)?-?|vck_|AIza|gsk_|xai-)/u)?.[0] ?? 'other', lines: raw.trim().split(/\r?\n/u).length, quoted: /^["']/u.test(raw.trim()), deployment: process.env.VERCEL_DEPLOYMENT_ID?.slice(-6) ?? null };
   const model = process.env.OPENAI_MODEL || 'gpt-6.2-sol';
   const embedding = process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-small';
   const [answer, plain, embeddings, db, welfareData] = await Promise.all([
@@ -70,5 +74,5 @@ export async function GET(request: NextRequest) {
     openai('/embeddings', { model: embedding, input: ['ping'] }),
     database(), welfare(),
   ]);
-  return NextResponse.json({ ...status, probe: { model, answer, answerWithoutReasoning: plain, embedding, embeddings, database: db, welfare: welfareData } }, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json({ ...status, keyShape, probe: { model, answer, answerWithoutReasoning: plain, embedding, embeddings, database: db, welfare: welfareData } }, { headers: { 'Cache-Control': 'no-store' } });
 }
