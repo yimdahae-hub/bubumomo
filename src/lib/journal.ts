@@ -7,7 +7,7 @@ export type PastChild = JournalProfile & { left: string };
 /** Whose time a record belongs to, judged by its date. Earlier children are matched by the days they lived here. */
 export function childOn(date: string, profile: JournalProfile, past: PastChild[]) {
   const earlier = past.find((child) => child.arrival && child.arrival <= date && date <= child.left);
-  if (earlier) return earlier.nickname || '함께 지냈던 아이';
+  if (earlier) return earlier.nickname || '위탁자녀';
   const lastLeft = past.reduce((latest, child) => child.left > latest ? child.left : latest, '');
   return profile.nickname && date >= (profile.arrival || lastLeft) ? profile.nickname : '';
 }

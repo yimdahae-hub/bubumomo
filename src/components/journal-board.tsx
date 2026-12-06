@@ -85,7 +85,7 @@ export function JournalBoard() {
   async function farewell(left: string) {
     setPast(await farewellChild(profile, left));
     setProfile(emptyJournalProfile);
-    setNotice('함께한 기록을 보관했어요. 새 아이가 오면 아이 정보를 입력해 주세요.');
+    setNotice('기록은 그대로 남겨 두었어요. 새 위탁자녀의 아이 정보를 입력해 주세요.');
   }
 
   async function saveEntry(entry: JournalEntry) {

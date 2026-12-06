@@ -24,11 +24,11 @@ export function JournalProfileCard({ profile, today, onSave, onFarewell }: { pro
         {arrivalDays !== null && <div><dt><CalendarHeart size={17} aria-hidden="true" /> 우리 집에 온 지</dt><dd>{arrivalDays === 0 ? '오늘 왔어요' : `${arrivalDays.toLocaleString('ko-KR')}일`}</dd></div>}
         {birthdayDays !== null && <div><dt><CakeSlice size={17} aria-hidden="true" /> 태어난 지</dt><dd>{birthdayDays.toLocaleString('ko-KR')}일</dd></div>}
       </dl> : <p className="journal-hint">집에 온 날을 넣으면 일주일과 한 달이 언제인지 볼 수 있어요.</p>)}
-      {!editing && !leaving && hasProfile && <button type="button" className="text-link journal-farewell-link" onClick={() => { setLeft(today); setLeaving(true); }}><HeartHandshake size={16} aria-hidden="true" /> 아이가 떠났어요 · 새 아이 맞이하기</button>}
+      {!editing && !leaving && hasProfile && <button type="button" className="text-link journal-farewell-link" onClick={() => { setLeft(today); setLeaving(true); }}><HeartHandshake size={16} aria-hidden="true" /> 위탁자녀 추가</button>}
       {leaving && <div className="journal-farewell">
-        <p><strong>{profile.nickname || '아이'}와 함께한 시간을 마무리할까요?</strong> 남긴 기록과 사진은 지워지지 않고 ‘함께 지냈던 아이’에 그대로 남아요. 그다음 새 아이 정보를 입력할 수 있어요.</p>
-        <label className="journal-field"><span>떠난 날</span><input type="date" value={left} min={profile.arrival || undefined} max={today} onChange={(event) => setLeft(event.target.value)} /></label>
-        <div className="journal-form-actions"><button type="button" className="button outline" disabled={busy} onClick={() => setLeaving(false)}>취소</button><button type="button" className="button primary" disabled={busy || !left || left > today || Boolean(profile.arrival && left < profile.arrival)} onClick={async () => { setBusy(true); try { await onFarewell(left); setLeaving(false); } finally { setBusy(false); } }}>{busy ? '저장 중' : '마무리하고 보관'}</button></div>
+        <p><strong>새 위탁자녀를 추가할까요?</strong> {profile.nickname || '지금 아이'}의 기록과 사진은 ‘우리 집 위탁자녀’에 그대로 남고, 이어서 새 아이 정보를 입력할 수 있어요.</p>
+        <label className="journal-field"><span>{profile.nickname || '지금 아이'}와 함께한 마지막 날</span><input type="date" value={left} min={profile.arrival || undefined} max={today} onChange={(event) => setLeft(event.target.value)} /></label>
+        <div className="journal-form-actions"><button type="button" className="button outline" disabled={busy} onClick={() => setLeaving(false)}>취소</button><button type="button" className="button primary" disabled={busy || !left || left > today || Boolean(profile.arrival && left < profile.arrival)} onClick={async () => { setBusy(true); try { await onFarewell(left); setLeaving(false); } finally { setBusy(false); } }}>{busy ? '저장 중' : '추가하기'}</button></div>
       </div>}
       {editing && <JournalProfileForm profile={profile} today={today} onCancel={() => setEditing(false)} onSave={async (updated) => { await onSave(updated); setEditing(false); }} />}
     </section>
@@ -91,10 +91,10 @@ export function JournalMilestones({ arrival, today, disabled, onRecord }: { arri
 export function PastChildren({ past, disabled, onBrowse }: { past: PastChild[]; disabled: boolean; onBrowse: (month: string) => void }) {
   return (
     <section className="dashboard-panel journal-past" aria-labelledby="journal-past-title">
-      <div className="panel-heading"><h2 id="journal-past-title"><HeartHandshake size={20} aria-hidden="true" /> 함께 지냈던 아이</h2></div>
+      <div className="panel-heading"><h2 id="journal-past-title"><HeartHandshake size={20} aria-hidden="true" /> 우리 집 위탁자녀</h2></div>
       <ul>
         {past.map((child, index) => <li key={`${child.left}-${index}`}>
-          <div><strong>{child.nickname || '이름 없이 남긴 아이'}</strong><span>{child.arrival ? `${child.arrival.replaceAll('-', '.')} ~ ${child.left.replaceAll('-', '.')} · ${(daysBetween(child.arrival, child.left) + 1).toLocaleString('ko-KR')}일` : `${child.left.replaceAll('-', '.')}까지`}</span></div>
+          <div><strong>{child.nickname || '위탁자녀'}</strong><span>{child.arrival ? `${child.arrival.replaceAll('-', '.')} ~ ${child.left.replaceAll('-', '.')} · ${(daysBetween(child.arrival, child.left) + 1).toLocaleString('ko-KR')}일` : `${child.left.replaceAll('-', '.')}까지`}</span></div>
           <button type="button" className="text-link" disabled={disabled} onClick={() => onBrowse(child.left.slice(0, 7))}>기록 보기</button>
         </li>)}
       </ul>
