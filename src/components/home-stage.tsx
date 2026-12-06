@@ -59,8 +59,8 @@ export function HomeStage() {
 
   if (!stage) return (
     <section className="dashboard-panel home-stage" aria-labelledby="home-stage-title">
-      <h2 id="home-stage-title">어떤 상황이신가요?</h2>
-      <p className="home-stage-lead">한 번만 고르시면 다음부터는 맞는 안내가 바로 나와요.</p>
+      <h2 id="home-stage-title">지금 어떤 상황이신가요?</h2>
+      <p className="home-stage-lead">처음에 선택하시면 적합한 안내를 바로 확인하실 수 있어요.</p>
       <div className="stage-options">
         {order.map((name) => { const Icon = stages[name].icon; return <button type="button" key={name} onClick={() => choose(name)}><span className="stage-icon"><Icon size={22} aria-hidden="true" /></span><span>{stages[name].ask}</span><ChevronRight size={20} aria-hidden="true" /></button>; })}
       </div>
