@@ -22,11 +22,11 @@ export const finderExamples = [
 ] as const;
 
 export const ages = [
-  { id: 'infant', label: '0~11개월', name: '아기' },
+  { id: 'infant', label: '0~11개월', name: '영아기' },
   { id: 'toddler', label: '1~2세', name: '걸음마기' },
   { id: 'preschool', label: '3~6세', name: '유아기' },
-  { id: 'before-school', label: '입학 전 7세', name: '초등학교 준비' },
-  { id: 'school', label: '8세 이상', name: '초등 1학년 중심' },
+  { id: 'before-school', label: '7세', name: '초등학교 입학 준비' },
+  { id: 'school', label: '8세', name: '초등 1학년' },
 ] as const;
 
 export const topics = [

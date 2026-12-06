@@ -35,7 +35,7 @@ export default function Home() {
 
       <div className="dashboard-grid">
         <section className="dashboard-panel" aria-labelledby="policy-search-heading">
-          <div className="panel-heading"><h2 id="policy-search-heading">무엇이 궁금하세요?</h2></div>
+          <div className="panel-heading"><h2 id="policy-search-heading">궁금하신 것이 있으신가요?</h2></div>
           <HomeQuestion />
           <h3 className="policy-list-heading">자주 찾는 정책</h3>
           <div className="policy-list">
@@ -47,7 +47,7 @@ export default function Home() {
         </section>
         <div className="home-aside">
           <section className="dashboard-panel" aria-labelledby="care-by-age">
-            <div className="panel-heading"><h2 id="care-by-age">연령별 돌봄</h2><Link href="/care" className="text-link">전체 보기</Link></div>
+            <div className="panel-heading"><h2 id="care-by-age">우리 아이 나이에 맞는 돌봄</h2><Link href="/care" className="text-link">전체 보기</Link></div>
             <div className="age-links">
               {ages.map(({ id, name, label }) => {
                 const Icon = ageIcons[id];

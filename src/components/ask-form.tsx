@@ -85,8 +85,8 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
           <span className="icon-box"><MessageCircle size={23} aria-hidden="true" /></span><h2>{started ? '이어서 물어보기' : '질문 작성'}</h2>
           {started && <button type="button" className="text-link chat-reset" disabled={busy} onClick={() => { setTurns([]); setQuestion(''); setError(''); }}><RotateCcw size={15} aria-hidden="true" /> 새 대화</button>}
         </div>
-        <div className="label-row"><label htmlFor="policy-question">{started ? '더 궁금한 점이 있나요?' : '무엇이 궁금하세요?'}</label><span>{question.length}/240</span></div>
-        <div className="question-box"><textarea id="policy-question" ref={input} name="question" value={question} maxLength={240} minLength={3} required disabled={busy} rows={started ? 2 : 4} placeholder={started ? '예: 그럼 신청할 때 필요한 서류는요?' : '예: 위탁아동 통장 서류가 궁금해요. / 초1 아이가 급식 시간을 힘들어해요.'} onChange={(event) => setQuestion(event.target.value)} aria-describedby="question-privacy" />
+        <div className="label-row"><label htmlFor="policy-question">{started ? '더 궁금한 점이 있나요?' : '궁금하신 것이 있으신가요?'}</label><span>{question.length}/240</span></div>
+        <div className="question-box"><textarea id="policy-question" ref={input} name="question" value={question} maxLength={240} minLength={3} required disabled={busy} rows={started ? 2 : 4} placeholder={started ? '예: 그럼 신청할 때 필요한 서류는요?' : '예: 해외 여행을 앞두고 있어요. 위탁 아동 여권은 어떻게 신청하나요?'} onChange={(event) => setQuestion(event.target.value)} aria-describedby="question-privacy" />
           {canListen && <button type="button" className={`voice-button${listening ? ' listening' : ''}`} disabled={busy} onClick={listen} aria-pressed={listening}><Mic size={18} aria-hidden="true" /> {listening ? '듣고 있어요' : '말로 묻기'}</button>}
         </div>
         {!started && <>
