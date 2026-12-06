@@ -206,8 +206,9 @@ export async function answerFromKnowledge(question: string, history: ChatTurn[],
   const used = [...new Set(strings(raw.usedIds))].filter((id) => ids.includes(id)).slice(0, 4);
   const plan = parsePlan(JSON.stringify({ ...raw, sourceIds: used.filter((id) => id.startsWith('policy:')).map((id) => id.slice(7)), careCardIds: [] }));
 
+  // The sources write amounts as 340천원; a reply may say 34만원, so a number also counts as known when ten times it is in the sources.
   const known = new Set(numbers([question, ...history.flatMap((turn) => [turn.question, turn.reply]), ...hits.map(({ doc }) => doc.text)].join('\n')));
   const reply = typeof raw.reply === 'string' ? raw.reply.trim() : '';
-  const grounded = reply.length >= 10 && reply.length <= 700 && !/https?:|www\.|[<>*#]/iu.test(reply) && numbers(reply).every((value) => known.has(value));
+  const grounded = reply.length >= 10 && reply.length <= 700 && !/https?:|www\.|[<>*#]/iu.test(reply) && numbers(reply).every((value) => known.has(value) || known.has(`${value}0`));
   return { ...plan, reply: grounded ? reply : undefined, careIds: used.filter((id) => !id.startsWith('policy:')) };
 }
