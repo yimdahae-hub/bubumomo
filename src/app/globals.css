@@ -513,3 +513,25 @@ body { font-weight: 400; letter-spacing: -.01em; }
 .about-compare [role='rowheader'] { color: var(--muted); background: #f6f7f8; }
 .about-compare-head span { font-weight: 620; background: #f6f7f8; }
 .about-compare [role='row'] span:nth-child(2) { color: var(--accent-dark); font-weight: 560; }
+
+/* Chat: the reply first, sources folded away, a slim box to keep asking */
+.chat-turn .results { margin-top: 0; gap: .5rem; }
+.chat-turn + .chat-turn { border-top: 0; padding-top: 0; margin-top: .9rem; }
+.chat-reply { max-width: min(94%, 40rem); border-radius: 16px 16px 16px 4px; border-color: var(--line); }
+.answer-more { max-width: min(94%, 40rem); }
+.answer-more > summary { display: inline-flex; align-items: center; gap: .35rem; min-height: 40px; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .9rem; font-weight: 560; cursor: pointer; list-style: none; }
+.answer-more > summary::-webkit-details-marker { display: none; }
+.answer-more[open] > summary { color: var(--accent-dark); border-color: var(--accent); }
+.answer-more[open] > summary .answer-chevron { transform: rotate(180deg); }
+.answer-more-content { display: grid; gap: .65rem; margin-top: .65rem; }
+.form-panel.chat-input { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 70px); z-index: 5; padding: .7rem; display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: end; box-shadow: 0 -6px 18px #0000000f; }
+.form-panel.chat-input .form-heading, .form-panel.chat-input .label-row, .form-panel.chat-input .household-toggle { grid-column: 1 / -1; }
+.form-panel.chat-input .form-heading { margin: 0; justify-content: flex-end; min-height: 0; }
+.form-panel.chat-input .form-heading .icon-box, .form-panel.chat-input .form-heading h2, .form-panel.chat-input .label-row { display: none; }
+.form-panel.chat-input textarea { min-height: 48px; padding: .6rem .8rem; resize: none; }
+.form-panel.chat-input .question-box textarea { padding-right: 3.2rem; padding-bottom: .6rem; }
+.form-panel.chat-input .voice-button { right: .35rem; bottom: .35rem; min-height: 38px; padding: .3rem .55rem; font-size: 0; gap: 0; }
+.form-panel.chat-input > .button { min-height: 48px; margin: 0; width: auto; }
+.form-panel.chat-input .household-toggle { margin: 0; font-size: .85rem; }
+.form-panel.chat-input .household-toggle small { display: none; }
+@media (min-width: 900px) { .form-panel.chat-input { bottom: 12px; } }

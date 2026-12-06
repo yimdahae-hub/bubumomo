@@ -42,8 +42,8 @@ export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest
     }
   }
 
-  return (
-    <section className="results" ref={result} tabIndex={-1} aria-labelledby={heading}>
+  const detail = (
+    <>
       <div className="result-header">
         <h2 id={heading}>{answer.reply ? '부부모모의 답변' : '질문 결과'}</h2>
         <span className="answer-mode"><BookOpenCheck size={17} aria-hidden="true" /> {answer.mode === 'ai' ? '공식 자료 기반 AI 안내' : '공식 자료 안내'}</span>
@@ -54,14 +54,6 @@ export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest
           <span className="understood-label"><Sparkles size={15} aria-hidden="true" /> 질문에서 이해한 내용</span>
           <ul>{answer.understood.map((item) => <li key={item}>{item}</li>)}</ul>
         </div>
-      )}
-
-      {answer.reply && (
-        <article className="result-card chat-reply">
-          <p className="finder-result-label"><MessageCircleHeart size={16} aria-hidden="true" /> 검토한 자료를 바탕으로 AI가 정리했어요</p>
-          <div className="chat-reply-text">{sentences(answer.reply).map((line, index) => <p key={index}>{line}</p>)}</div>
-          {canSpeak && <button type="button" className="read-aloud" onClick={readAloud} aria-pressed={speaking}><Volume2 size={17} aria-hidden="true" /> {speaking ? '읽기 멈추기' : '소리 내어 읽기'}</button>}
-        </article>
       )}
 
       {(answer.claims.length > 0 || !answer.reply) && <article className="result-card">
@@ -213,6 +205,25 @@ export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest
           </div>
         </details>
       )}
+    </>
+  );
+
+  return (
+    <section className="results" ref={result} tabIndex={-1} aria-labelledby={heading}>
+      {answer.reply && (
+        <article className="result-card chat-reply">
+          <p className="finder-result-label"><MessageCircleHeart size={16} aria-hidden="true" /> 검토한 자료를 바탕으로 AI가 정리했어요</p>
+          <div className="chat-reply-text">{sentences(answer.reply).map((line, index) => <p key={index}>{line}</p>)}</div>
+          {canSpeak && <button type="button" className="read-aloud" onClick={readAloud} aria-pressed={speaking}><Volume2 size={17} aria-hidden="true" /> {speaking ? '읽기 멈추기' : '소리 내어 읽기'}</button>}
+        </article>
+      )}
+
+      {answer.reply ? (
+        <details className="answer-more">
+          <summary><BookOpenCheck size={18} aria-hidden="true" /> 근거와 관련 자료 보기 <ChevronDown size={18} className="answer-chevron" aria-hidden="true" /></summary>
+          <div className="answer-more-content">{detail}</div>
+        </details>
+      ) : detail}
     </section>
   );
 }

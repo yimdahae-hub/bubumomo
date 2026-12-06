@@ -80,13 +80,13 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
 
       {error && <div className="callout" role="alert"><AlertCircle size={21} /><div><p>{error}</p><a href={officialGuide} target="_blank" rel="noreferrer">공식 기관 안내 열기 <ExternalLink size={15} /></a></div></div>}
 
-      <form className="form-panel" onSubmit={submit} aria-busy={busy}>
+      <form className={`form-panel${started ? ' chat-input' : ''}`} onSubmit={submit} aria-busy={busy}>
         <div className="form-heading">
           <span className="icon-box"><MessageCircle size={23} aria-hidden="true" /></span><h2>{started ? '이어서 물어보기' : '질문 작성'}</h2>
           {started && <button type="button" className="text-link chat-reset" disabled={busy} onClick={() => { setTurns([]); setQuestion(''); setError(''); }}><RotateCcw size={15} aria-hidden="true" /> 새 대화</button>}
         </div>
         <div className="label-row"><label htmlFor="policy-question">{started ? '더 궁금한 점이 있나요?' : '궁금하신 것이 있으신가요?'}</label><span>{question.length}/240</span></div>
-        <div className="question-box"><textarea id="policy-question" ref={input} name="question" value={question} maxLength={240} minLength={3} required disabled={busy} rows={started ? 2 : 4} placeholder={started ? '예: 그럼 신청할 때 필요한 서류는요?' : '예: 해외 여행을 앞두고 있어요. 위탁 아동 여권은 어떻게 신청하나요?'} onChange={(event) => setQuestion(event.target.value)} aria-describedby="question-privacy" />
+        <div className="question-box"><textarea id="policy-question" ref={input} name="question" value={question} maxLength={240} minLength={3} required disabled={busy} rows={started ? 1 : 4} placeholder={started ? '이어서 물어보세요' : '예: 해외 여행을 앞두고 있어요. 위탁 아동 여권은 어떻게 신청하나요?'} onChange={(event) => setQuestion(event.target.value)} aria-describedby="question-privacy" />
           {canListen && <button type="button" className={`voice-button${listening ? ' listening' : ''}`} disabled={busy} onClick={listen} aria-pressed={listening}><Mic size={18} aria-hidden="true" /> {listening ? '듣고 있어요' : '말로 묻기'}</button>}
         </div>
         {!started && <>
@@ -99,7 +99,7 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
           </div>
         </>}
         {householdLabel && <label className="household-toggle"><input type="checkbox" checked={personal} disabled={busy} onChange={(event) => setPersonal(event.target.checked)} /> <span>우리 집 정보로 답하기 <strong>{householdLabel}</strong><small>지역과 아이 나이만 함께 보내요. 이름과 생일은 보내지 않아요.</small></span></label>}
-        <p className="privacy" id="question-privacy"><ShieldCheck size={18} /> 이름, 생일, 연락처, 보호 사유는 적지 마세요. 질문은 답을 만들기 위해 외부 AI로 전달되고, 앱에는 저장하지 않아요.</p>
+        {!started && <p className="privacy" id="question-privacy"><ShieldCheck size={18} /> 이름, 생일, 연락처, 보호 사유는 적지 마세요. 질문은 답을 만들기 위해 외부 AI로 전달되고, 앱에는 저장하지 않아요.</p>}
         <button type="submit" className="button primary" disabled={busy || question.trim().length < 3}>
           {busy ? <LoaderCircle className="spinning" size={19} /> : <MessageCircle size={19} />}{busy ? '관련 자료를 찾고 있어요' : started ? '물어보기' : '자료 찾기'}
         </button>
