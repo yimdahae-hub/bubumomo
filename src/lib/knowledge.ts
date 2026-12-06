@@ -1,4 +1,5 @@
 import { careCards } from '@/data/care-cards';
+import { developmentSupportGuides } from '@/data/development-support';
 import manualChunks from '@/data/manual-chunks.json';
 import { manualSource } from '@/lib/manual-source';
 import { developmentStages } from '@/data/development-guides';
@@ -6,7 +7,7 @@ import { ages, type CareMatch } from '@/lib/content';
 import { careCardMatch } from '@/lib/care-search';
 import { policySources } from '@/lib/policy-search';
 
-export type KnowledgeKind = 'policy' | 'care' | 'stage' | 'manual';
+export type KnowledgeKind = 'policy' | 'care' | 'stage' | 'manual' | 'guide';
 export type KnowledgeDoc = { id: string; kind: KnowledgeKind; title: string; text: string };
 
 const manualExcerpts = new Map<string, { title: string; page: number; text: string }>();
@@ -33,6 +34,10 @@ export const knowledgeDocs: readonly KnowledgeDoc[] = [
       text: `아이 발달과 돌봄. ${stage.label}. ${stage.title}\n몸과 움직임: ${stage.behavior.join(' ')}\n소통: ${stage.communication.join(' ')}${'emotions' in stage && stage.emotions ? `\n감정: ${stage.emotions.join(' ')}` : ''}\n이렇게 해보세요: ${stage.activity.join(' ')}`,
     };
   })),
+  ...developmentSupportGuides.map((guide): KnowledgeDoc => ({
+    id: `guide:${guide.id}`, kind: 'guide', title: guide.title,
+    text: `아이 발달과 놀이 안내. ${guide.source} ${guide.pages}쪽 요약. ${guide.title}\n${guide.text}`,
+  })),
   ...manualChunks.map((chunk): KnowledgeDoc => {
     const id = `manual:${chunk.id}`;
     const title = chunk.section.replace(/^(?:\d{2}|[Ⅰ-Ⅶ]|부록 \d+)\s+/u, '');
@@ -54,4 +59,12 @@ export function knowledgeCareMatch(id: string): CareMatch | undefined {
 /** The verbatim manual passage behind a retrieved id, for showing next to an answer with its page number. */
 export function manualExcerpt(id: string) {
   return manualExcerpts.get(id);
+}
+
+const supportGuides = new Map(developmentSupportGuides.map((guide) => [`guide:${guide.id}`, guide]));
+
+/** The summarised guidebook card behind a retrieved id, shown with its page numbers. */
+export function supportGuide(id: string) {
+  const guide = supportGuides.get(id);
+  return guide && { title: guide.title, pages: guide.pages, text: guide.text, source: guide.source };
 }

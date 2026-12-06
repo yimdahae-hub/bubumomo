@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, BookOpenCheck, Check, ChevronDown, Clipboard, Ext
 import { bokjiro, officialGuide, type Answer } from '@/lib/content';
 import { manualSource } from '@/lib/manual-source';
 
-const kindLabels = { policy: '제도 자료', care: '육아 카드', stage: '발달 안내', manual: '매뉴얼 원문' };
+const kindLabels = { policy: '제도 자료', care: '육아 카드', stage: '발달 안내', manual: '매뉴얼 원문', guide: '육아·발달 자료' };
 
 export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest?: boolean }) {
   const heading = useId();
@@ -152,6 +152,19 @@ export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest
             </ol>
           </div>
         </details>
+      )}
+      {answer.guides && answer.guides.length > 0 && (
+        <article className="result-card">
+          <h3><BookOpen size={18} aria-hidden="true" /> 참고한 육아·발달 자료</h3>
+          <p className="answer-note">공공기관 육아 자료의 내용을 부부모모가 요약했어요. 아이마다 발달 속도가 다르니, 걱정이 이어지면 영유아건강검진 결과를 확인하고 전문가와 상담해 보세요.</p>
+          {answer.guides.map(({ title, pages, text, source }, index) => (
+            <details className="excerpt" key={title} open={index === 0}>
+              <summary>{title} <span className="excerpt-page">{pages}쪽</span></summary>
+              <p className="excerpt-text">{text}</p>
+              <p className="excerpt-source">출처: {source} {pages}쪽</p>
+            </details>
+          ))}
+        </article>
       )}
       {answer.excerpts && answer.excerpts.length > 0 && (
         <article className="result-card">

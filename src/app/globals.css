@@ -404,3 +404,5 @@ main:focus, .results:focus { outline: 0; }
 .household-toggle { display: flex; align-items: center; gap: .5rem; margin: .55rem 0 .1rem; padding: .5rem .7rem; border: 1px dashed #dcb8a6; border-radius: 10px; background: #fff8f2; font-size: .9rem; cursor: pointer; }
 .household-toggle input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
 .household-toggle strong { color: var(--accent-dark); margin-left: .25rem; }
+
+.excerpt-source { margin: .45rem 0 0; font-size: .8rem; color: var(--muted); }

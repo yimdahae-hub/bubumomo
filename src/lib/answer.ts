@@ -2,7 +2,7 @@ import { regionalCatalogCheckedOn } from '@/data/regional-foster-support';
 import { careCardMatch, searchCare } from '@/lib/care-search';
 import { childStage } from '@/lib/child-stage';
 import { ages, type Answer, type FinderAnswer, type RegionalAnswer } from '@/lib/content';
-import { knowledgeCareMatch, manualExcerpt } from '@/lib/knowledge';
+import { knowledgeCareMatch, manualExcerpt, supportGuide } from '@/lib/knowledge';
 import { aiConfigured, answerFromKnowledge, embedTexts, embeddingModel, planQuestion, type ChatTurn, type QuestionPlan } from '@/lib/policy-ai';
 import { policySources, referenceAnswer, searchPolicy, sourceCitation } from '@/lib/policy-search';
 import { loadRegionalSupport, regionalBokjiroSearch, regionalProgramSource } from '@/lib/regional-welfare';
@@ -79,12 +79,13 @@ export async function answerQuestion(question: string, history: ChatTurn[] = [],
   const retrieval = hits?.map(({ doc, similarity }) => ({ title: doc.title, kind: doc.kind, similarity: Math.round(similarity * 1000) / 1000 }));
 
   const excerpts = plan?.careIds?.flatMap((id) => manualExcerpt(id) ?? []).slice(0, 3) ?? [];
-  const quoted = excerpts.length ? { excerpts } : {};
+  const guides = plan?.careIds?.flatMap((id) => supportGuide(id) ?? []).slice(0, 3) ?? [];
+  const quoted = { ...(excerpts.length ? { excerpts } : {}), ...(guides.length ? { guides } : {}) };
 
   // A grounded care or small-talk answer needs no policy cards: the reply and its care links are the whole answer.
   if (grounded && plan && !wantsPolicy && !region) {
     return {
-      status: careMatches.length || excerpts.length ? 'answered' : 'insufficient', mode: 'ai', claims: [], checks: [], inquiry: '',
+      status: careMatches.length || excerpts.length || guides.length ? 'answered' : 'insufficient', mode: 'ai', claims: [], checks: [], inquiry: '',
       reply: plan.reply ?? (careMatches.length ? '질문과 가까운 육아길잡이를 찾았어요. 아래 내용을 살펴보세요.' : '검토한 자료에서 관련 내용을 찾지 못했어요. 가정위탁 제도나 아이 돌봄에 대해 물어봐 주세요.'),
       ...(careMatches.length ? { careMatches } : {}), ...quoted, retrieval,
     };
