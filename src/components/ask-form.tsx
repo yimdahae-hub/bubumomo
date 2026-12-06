@@ -11,6 +11,9 @@ import { PolicyAnswer } from './policy-answer';
 import { useVoice } from '@/lib/voice';
 import { useQuestionDraft } from './question-draft';
 
+/** A few examples are enough to show the range: a benefit, paperwork, a baby and a school-age child. */
+const shownExamples: string[] = ['support', 'bank', 'infant-rolling', 'school-lunch'];
+
 export function AskForm({ initialQuestion }: { initialQuestion: string }) {
   const { draft, setDraft } = useQuestionDraft();
   const [question, setQuestion] = useState(initialQuestion || draft);
@@ -90,9 +93,9 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
           {canListen && <button type="button" className={`voice-button${listening ? ' listening' : ''}`} disabled={busy && !listening} onClick={listen} aria-pressed={listening}><Mic size={18} aria-hidden="true" /> {listening ? '듣는 중 · 누르면 멈춰요' : '말로 묻기'}</button>}
         </div>
         {!started && <>
-          <p className="example-label"><Sparkles size={16} aria-hidden="true" /> 이렇게 물어볼 수 있어요</p>
+          <p className="example-label"><Sparkles size={16} aria-hidden="true" /> 어떤 것을 물어볼 수 있나요?</p>
           <div className="question-links">
-            {finderExamples.map((example) => <button type="button" className="chip" key={example.id} disabled={busy} onClick={() => {
+            {finderExamples.filter(({ id }) => shownExamples.includes(id)).map((example) => <button type="button" className="chip" key={example.id} disabled={busy} onClick={() => {
               setQuestion(example.question);
               input.current?.focus();
             }}>{example.title}</button>)}
