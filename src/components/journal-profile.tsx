@@ -23,7 +23,7 @@ export function JournalProfileCard({ profile, today, onSave, onFarewell }: { pro
       {!editing && (hasDates ? <dl className="journal-counters">
         {arrivalDays !== null && <div><dt><CalendarHeart size={17} aria-hidden="true" /> 우리 집에 온 지</dt><dd>{arrivalDays === 0 ? '오늘 왔어요' : `${arrivalDays.toLocaleString('ko-KR')}일`}</dd></div>}
         {birthdayDays !== null && <div><dt><CakeSlice size={17} aria-hidden="true" /> 태어난 지</dt><dd>{birthdayDays.toLocaleString('ko-KR')}일</dd></div>}
-      </dl> : <p className="journal-hint">집에 온 날을 넣으면 일주일과 한 달이 언제인지 볼 수 있어요.</p>)}
+      </dl> : <p className="journal-hint">위탁 아동 정보를 설정하고 함께한 추억을 기록해 주세요.</p>)}
       {!editing && !leaving && hasProfile && <button type="button" className="text-link journal-farewell-link" onClick={() => { setLeft(today); setLeaving(true); }}><HeartHandshake size={16} aria-hidden="true" /> 위탁자녀 추가</button>}
       {leaving && <div className="journal-farewell">
         <p><strong>새 위탁자녀를 추가할까요?</strong> {profile.nickname || '지금 아이'}의 기록과 사진은 ‘우리 집 위탁자녀’에 그대로 남고, 이어서 새 아이 정보를 입력할 수 있어요.</p>

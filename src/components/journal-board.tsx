@@ -121,7 +121,7 @@ export function JournalBoard() {
         <div><h1>우리의 기록</h1><p>오늘 함께한 순간을 한 줄이나 사진으로 남겨보세요.</p></div>
         <button type="button" className="button primary" disabled={loadState !== 'ready' || Boolean(draft) || deleting || loadingDates} onClick={() => openDraft({ date: today })}><Plus size={19} aria-hidden="true" /> 기록 남기기</button>
       </header>
-      <p className="journal-local"><LockKeyhole size={16} aria-hidden="true" /> 기록과 사진은 이 휴대폰(브라우저)에만 저장돼요. 다시 들어와도 그대로 있지만, 브라우저 데이터를 지우거나 다른 기기로 바꾸면 보이지 않아요.</p>
+      <p className="journal-local"><LockKeyhole size={16} aria-hidden="true" /> 기록과 사진은 이 휴대폰(브라우저)에만 저장돼요. 브라우저 데이터를 지우거나 다른 기기에서 열면 보이지 않아요.</p>
       {loadState === 'loading' && <p className="dashboard-panel journal-loading" role="status">기록을 불러오는 중이에요.</p>}
       {loadState === 'failed' && <p className="callout" role="alert">브라우저 저장소를 열지 못했어요. 저장 권한이나 브라우저 설정을 확인해 주세요.</p>}
       {loadState === 'ready' && <>
