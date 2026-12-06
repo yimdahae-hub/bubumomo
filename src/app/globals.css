@@ -455,3 +455,7 @@ body { font-weight: 400; letter-spacing: -.01em; }
 .journal-past li div { display: grid; }
 .journal-past li span { color: var(--muted); font-size: .88rem; }
 .journal-child { margin-left: .5rem; padding: .1rem .55rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); font-size: .8rem; font-weight: 620; }
+
+.home-question button.home-voice { flex: none; width: 42px; padding: 0; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-dark); }
+.home-question button.home-voice:hover { background: #f6ddd5; }
+.home-question button.home-voice.listening { background: var(--accent); color: #fff; }

@@ -8,6 +8,7 @@ import { useHousehold } from '@/lib/household';
 import { regionLabel } from '@/lib/regions';
 import { CareSearchResults } from './care-search-results';
 import { PolicyAnswer } from './policy-answer';
+import { useVoice } from '@/lib/voice';
 import { useQuestionDraft } from './question-draft';
 
 export function AskForm({ initialQuestion }: { initialQuestion: string }) {
@@ -59,25 +60,7 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
     }
   }
 
-  // Speaking is easier than typing for many carers. Offered only where the browser can turn speech into text.
-  const [canListen, setCanListen] = useState(false);
-  const [listening, setListening] = useState(false);
-  useEffect(() => { Promise.resolve().then(() => setCanListen('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)); }, []);
-
-  function listen() {
-    type Recognition = { lang: string; interimResults: boolean; onresult: (event: { results: { 0: { transcript: string } }[] }) => void; onend: () => void; onerror: () => void; start: () => void };
-    const source = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
-    const Recognizer = source.SpeechRecognition ?? source.webkitSpeechRecognition;
-    if (!Recognizer || listening) return;
-    const recognition = new Recognizer();
-    recognition.lang = 'ko-KR';
-    recognition.interimResults = false;
-    recognition.onresult = (event) => setQuestion((current) => `${current} ${event.results[0][0].transcript}`.trim().slice(0, 240));
-    recognition.onend = () => setListening(false);
-    recognition.onerror = () => setListening(false);
-    setListening(true);
-    recognition.start();
-  }
+  const { canListen, listening, listen } = useVoice((text) => setQuestion((current) => `${current} ${text}`.trim().slice(0, 240)));
 
   const started = turns.length > 0;
 
