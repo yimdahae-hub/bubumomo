@@ -498,3 +498,18 @@ body { font-weight: 400; letter-spacing: -.01em; }
 .center-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .center-actions .button { display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
 .center-source { margin-top: 1.2rem; color: var(--muted); font-size: .85rem; }
+
+/* Backup and the foster care explanation */
+.journal-backup { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1rem; }
+.journal-backup .button { display: inline-flex; align-items: center; gap: .35rem; min-height: 42px; cursor: pointer; }
+.journal-backup p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .86rem; }
+.about-key { margin: .9rem 0; padding: 1rem; border-radius: 14px; background: var(--accent-soft); }
+.about-key strong { display: block; color: var(--accent-dark); font-size: 1.08rem; }
+.about-key p { margin: .35rem 0 0; }
+.about-compare { margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: .95rem; }
+.about-compare [role='row'] { display: grid; grid-template-columns: 5.2em 1fr 1fr; border-top: 1px solid var(--line); }
+.about-compare [role='row']:first-child { border-top: 0; }
+.about-compare span { padding: .6rem .7rem; }
+.about-compare [role='rowheader'] { color: var(--muted); background: #f6f7f8; }
+.about-compare-head span { font-weight: 620; background: #f6f7f8; }
+.about-compare [role='row'] span:nth-child(2) { color: var(--accent-dark); font-weight: 560; }

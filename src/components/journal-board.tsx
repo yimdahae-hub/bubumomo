@@ -1,9 +1,9 @@
 'use client';
 
-import { CalendarDays, Image as ImageIcon, LockKeyhole, MessageSquareText, NotebookPen, Plus } from 'lucide-react';
+import { CalendarDays, Download, Image as ImageIcon, LockKeyhole, Upload, MessageSquareText, NotebookPen, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { childOn, dateKey, dateLabel, emptyJournalProfile, groupJournalEntries, monthLabel, type JournalEntry, type JournalProfile, type PastChild } from '@/lib/journal';
-import { farewellChild, loadJournal, loadJournalMonths, loadJournalPage, removeJournalEntry, saveJournalEntry, saveJournalProfile } from '@/lib/journal-storage';
+import { exportJournal, farewellChild, importJournal, loadJournal, loadJournalMonths, loadJournalPage, removeJournalEntry, saveJournalEntry, saveJournalProfile } from '@/lib/journal-storage';
 import { JournalEditor } from './journal-editor';
 import { JournalPhoto } from './journal-photo';
 import { JournalMilestones, JournalProfileCard, PastChildren } from './journal-profile';
@@ -88,6 +88,36 @@ export function JournalBoard() {
     setNotice('기록은 그대로 남겨 두었어요. 새 위탁자녀의 아이 정보를 입력해 주세요.');
   }
 
+  async function download() {
+    setError(''); setNotice('');
+    try {
+      const { file, count } = await exportJournal();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = `bubumomo-기록-${today}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+      setNotice(`기록 ${count.toLocaleString('ko-KR')}건을 파일로 내려받았어요. 이 파일을 잘 보관해 주세요.`);
+    } catch {
+      setError('기록을 내려받지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+
+  async function restore(file: File | undefined) {
+    if (!file) return;
+    setError(''); setNotice('');
+    try {
+      const count = await importJournal(file);
+      const journal = await loadJournal();
+      setProfile(journal.profile); setPast(journal.past); setMonths(journal.months); setMonth(''); setEntries(journal.page.entries); setNextBefore(journal.page.nextBefore);
+      setNotice(`기록 ${count.toLocaleString('ko-KR')}건을 불러왔어요.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : '기록을 불러오지 못했어요.');
+    }
+  }
+
   async function saveEntry(entry: JournalEntry) {
     await saveJournalEntry(entry);
     const entryMonth = entry.date.slice(0, 7);
@@ -122,6 +152,11 @@ export function JournalBoard() {
         <button type="button" className="button primary" disabled={loadState !== 'ready' || Boolean(draft) || deleting || loadingDates} onClick={() => openDraft({ date: today })}><Plus size={19} aria-hidden="true" /> 기록 남기기</button>
       </header>
       <p className="journal-local"><LockKeyhole size={16} aria-hidden="true" /> 기록과 사진은 이 휴대폰(브라우저)에만 저장돼요. 브라우저 데이터를 지우거나 다른 기기에서 열면 보이지 않아요.</p>
+      {loadState === 'ready' && <div className="journal-backup">
+        <button type="button" className="button outline" disabled={Boolean(draft) || deleting} onClick={download}><Download size={17} aria-hidden="true" /> 기록 내려받기</button>
+        <label className="button outline"><Upload size={17} aria-hidden="true" /> 기록 불러오기<input type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { void restore(event.target.files?.[0]); event.target.value = ''; }} /></label>
+        <p>휴대폰을 바꾸기 전에 내려받아 두면, 새 휴대폰에서 불러올 수 있어요.</p>
+      </div>}
       {loadState === 'loading' && <p className="dashboard-panel journal-loading" role="status">기록을 불러오는 중이에요.</p>}
       {loadState === 'failed' && <p className="callout" role="alert">브라우저 저장소를 열지 못했어요. 저장 권한이나 브라우저 설정을 확인해 주세요.</p>}
       {loadState === 'ready' && <>

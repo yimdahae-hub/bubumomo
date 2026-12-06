@@ -163,3 +163,71 @@ export async function prepareJournalPhoto(file: File): Promise<Blob> {
 export async function loadJournalProfile() {
   return await runJournalTransaction<JournalProfile | undefined>('settings', 'readonly', (store) => store.get('profile')) || emptyJournalProfile;
 }
+
+type Backup = { app: 'bubumomo'; version: 1; savedAt: string; profile: JournalProfile; past: PastChild[]; entries: (Omit<JournalEntry, 'photo'> & { photo: string | null })[] };
+
+const toDataUrl = (photo: Blob) => new Promise<string>((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result));
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(photo);
+});
+
+/** Everything the journal holds, photos included, as one file the carer keeps. Nothing is uploaded. */
+export async function exportJournal() {
+  const [profile, past, entries] = await Promise.all([
+    loadJournalProfile(), loadPastChildren(),
+    runJournalTransaction<JournalEntry[]>('entries', 'readonly', (store) => store.getAll()),
+  ]);
+  const backup: Backup = {
+    app: 'bubumomo', version: 1, savedAt: new Date().toISOString(), profile, past,
+    entries: await Promise.all(entries.map(async (entry) => ({ ...entry, photo: entry.photo ? await toDataUrl(entry.photo) : null }))),
+  };
+  return { file: new Blob([JSON.stringify(backup)], { type: 'application/json' }), count: entries.length };
+}
+
+const text = (value: unknown, limit: number) => typeof value === 'string' ? value.slice(0, limit) : '';
+const day = (value: unknown) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(value) ? value : '';
+const child = (value: Partial<JournalProfile> | undefined): JournalProfile => ({ nickname: text(value?.nickname, 24), arrival: day(value?.arrival), birthday: day(value?.birthday) });
+
+/** Adds a backup file to this device. Records with the same id are replaced, others are kept; a child already set here is not overwritten. */
+export async function importJournal(file: File) {
+  if (file.size > 300 * 1024 * 1024) throw new Error('파일이 너무 커요.');
+  let backup: Partial<Backup>;
+  try { backup = JSON.parse(await file.text()) as Partial<Backup>; } catch { throw new Error('부부모모에서 내려받은 기록 파일이 아니에요.'); }
+  if (backup.app !== 'bubumomo' || !Array.isArray(backup.entries)) throw new Error('부부모모에서 내려받은 기록 파일이 아니에요.');
+
+  const entries: JournalEntry[] = [];
+  for (const entry of backup.entries) {
+    const date = day(entry?.date);
+    if (!date || typeof entry.id !== 'string') continue;
+    const photo = typeof entry.photo === 'string' && entry.photo.startsWith('data:image/') ? await (await fetch(entry.photo)).blob() : null;
+    entries.push({ id: entry.id.slice(0, 80), date, note: text(entry.note, 180), photo, createdAt: Number(entry.createdAt) || Date.now() });
+  }
+
+  const [current, existing] = await Promise.all([loadJournalProfile(), loadPastChildren()]);
+  const restored = child(backup.profile);
+  const hasChild = (profile: JournalProfile) => Boolean(profile.nickname || profile.arrival || profile.birthday);
+  const seen = new Set(existing.map((item) => JSON.stringify(item)));
+  const past = [...existing];
+  for (const item of Array.isArray(backup.past) ? backup.past : []) {
+    const earlier = { ...child(item), left: day(item?.left) };
+    if (earlier.left && !seen.has(JSON.stringify(earlier))) { past.push(earlier); seen.add(JSON.stringify(earlier)); }
+  }
+
+  keepStorage();
+  const database = await openJournal();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(['settings', 'entries'], 'readwrite');
+      for (const entry of entries) transaction.objectStore('entries').put(entry);
+      transaction.objectStore('settings').put(past, 'past');
+      if (!hasChild(current) && hasChild(restored)) transaction.objectStore('settings').put(restored, 'profile');
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = () => reject(transaction.error || new Error('기록을 불러오지 못했어요.'));
+    });
+  } finally {
+    database.close();
+  }
+  return entries.length;
+}

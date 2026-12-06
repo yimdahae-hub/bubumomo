@@ -97,7 +97,6 @@ npm run dev
 | `OPENAI_EMBEDDING_MODEL` | 임베딩 모델. 기본 `text-embedding-3-small` | 선택 |
 | `DATA_GO_KR_LOCAL_SERVICE_KEY` | 지자체 복지서비스 키. 비우면 위 키를 함께 씁니다. | 선택 |
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway를 쓰는 경우 | 선택 |
-| `NAVER_CAFE_URL` | 안내 화면의 카페 링크 | 선택 |
 
 ### 연결 상태 확인
 

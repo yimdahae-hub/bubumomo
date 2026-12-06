@@ -8,23 +8,12 @@ import { welfareConfigured } from '@/lib/welfare';
 
 export const metadata: Metadata = { title: '가정위탁 안내' };
 
-const fosterFamilyCafe = 'https://cafe.naver.com/fosterfamily';
-
-function configuredCafe() {
-  try {
-    const url = new URL(process.env.NAVER_CAFE_URL || '');
-    if (url.protocol === 'https:' && url.hostname === 'cafe.naver.com' && url.pathname !== '/' && !url.username && !url.password && !url.search && !url.hash) return url.href;
-  } catch { /* Optional setting. */ }
-  return null;
-}
-
 function External({ href, children }: { href: string; children: React.ReactNode }) {
   return <a href={href} target="_blank" rel="noreferrer">{children} <ExternalLink size={15} /><span className="sr-only"> (새 창)</span></a>;
 }
 
 export default async function AboutPage() {
   await connection();
-  const cafe = configuredCafe() || fosterFamilyCafe;
 
   return (
     <div className="container inner-page">
@@ -35,9 +24,18 @@ export default async function AboutPage() {
       <div className="about-grid">
         <section className="about-panel about-intro">
           <h2><HeartHandshake size={22} /> 가정위탁은 어떤 제도인가요?</h2>
-          <p>가정위탁은 보호가 필요한 아이가 일정 기간 위탁가정에서 안전하게 생활할 수 있도록 돕는 제도예요. 아이가 원래 살던 가정으로 안전하게 돌아가는 것을 원칙으로 해요.</p>
+          <p>가정위탁은 여러 사정으로 원래 가정에서 지내기 어려운 아이를, 일정 기간 다른 가정에서 안전하게 보호하고 돌보는 제도예요.</p>
+          <div className="about-key">
+            <strong>가정위탁은 ‘입양 전 단계’가 아니에요.</strong>
+            <p>가정위탁의 목표는 아이가 원래 가정(원가정)으로 안전하게 돌아가는 것이에요. 위탁가정은 아이가 돌아갈 수 있을 때까지 곁에서 돌보는 가정이에요.</p>
+          </div>
+          <div className="about-compare" role="table" aria-label="가정위탁과 입양 비교">
+            <div role="row" className="about-compare-head"><span role="columnheader"></span><span role="columnheader">가정위탁</span><span role="columnheader">입양</span></div>
+            <div role="row"><span role="rowheader">목표</span><span role="cell">원가정으로 돌아가기</span><span role="cell">새로운 가족 되기</span></div>
+            <div role="row"><span role="rowheader">법적 관계</span><span role="cell">친부모와의 관계가 그대로예요</span><span role="cell">법적인 부모·자녀가 돼요</span></div>
+            <div role="row"><span role="rowheader">기간</span><span role="cell">보호가 필요한 동안</span><span role="cell">평생</span></div>
+          </div>
           <dl>
-            <dt>입양과 어떻게 다른가요?</dt><dd>가정위탁은 아이를 일정 기간 보호하고 돌보며 원가정 복귀를 지원해요. 입양은 법적인 부모·자녀 관계를 형성하는 제도예요.</dd>
             <dt>아이의 가정 복귀는 어떻게 결정하나요?</dt><dd>친권자나 후견인 등이 관할 지방자치단체에 가정 복귀를 신청할 수 있어요. 지자체는 관계 기관 등의 의견을 듣고, 복귀가 아이의 복리에 맞는지 살펴 결정해요.</dd>
             <dt>가정위탁에는 어떤 유형이 있나요?</dt><dd>아이의 보호 필요와 상황에 따라 일시가정위탁, 전문가정위탁, 일반가정위탁으로 나뉘어요.</dd>
             <dt>어디에 신청할 수 있나요?</dt><dd>가정위탁을 희망한다면 지역 가정위탁지원센터 또는 시·군·구(읍·면·동)에 문의해 보세요.</dd>
@@ -62,7 +60,7 @@ export default async function AboutPage() {
               </ul>
             </div>
             <div>
-              <h3>다른 곳에서 지내게 될 때</h3>
+              <h3>다른 위탁가정이나 시설로 옮기게 될 때</h3>
               <ul>
                 <li>새로 지낼 곳과 만날 사람을 아이에게 어떻게 소개하면 좋을까요?</li>
                 <li>아이에게 익숙한 일과와 돌봄에 필요한 정보는 누구에게, 어떻게 전하면 좋을까요?</li>
@@ -77,7 +75,6 @@ export default async function AboutPage() {
           {welfareConfigured() && <WelfareCatalog />}
           <ul className="about-links"><li><External href={bokjiro}>복지로 서비스 검색</External></li><li><External href="https://www.data.go.kr/data/15090532/openapi.do">공공데이터포털 중앙부처 복지서비스</External></li><li><External href="https://www.data.go.kr/data/15108347/openapi.do">공공데이터포털 지자체 복지서비스</External></li></ul>
         </section>
-        <section className="about-panel" id="community"><h2><HeartHandshake size={22} /> 보호자 커뮤니티</h2><ul className="about-links"><li><External href={cafe}>네이버 카페 바로가기</External></li></ul></section>
         <section className="about-panel" id="service">
           <h2><ShieldCheck size={22} /> {brandName} 서비스 안내</h2>
           <p>가정위탁을 준비할 때와 아이와 함께 지내는 동안 참고하실 수 있도록 제도와 돌봄 정보를 모았습니다. 아이가 원가정으로 돌아간 뒤에도 함께한 시간이 아이에게 따뜻한 기억으로 남기를 바랍니다. 위탁가정은 그 아이의 앞날을 계속 응원하고 축복할 수 있다고 믿습니다.</p>
