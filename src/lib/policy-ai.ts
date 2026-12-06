@@ -100,9 +100,15 @@ export function aiConfigured() {
   return process.env.WEFAM_AI_DISABLED !== '1' && Boolean(process.env.OPENAI_API_KEY || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN);
 }
 
+/** A key pasted with a line break or pasted twice would be an invalid header, so keep one clean copy. */
+export function secret(value: string | undefined) {
+  const parts = value?.split(/\s+/u).filter(Boolean) ?? [];
+  return parts.length > 1 && parts.every((part) => /^(?:sk-|vck_)/u.test(part)) ? parts[0] : parts.join('');
+}
+
 function provider() {
-  const direct = process.env.OPENAI_API_KEY;
-  const token = direct || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+  const direct = secret(process.env.OPENAI_API_KEY);
+  const token = direct || secret(process.env.AI_GATEWAY_API_KEY) || process.env.VERCEL_OIDC_TOKEN;
   if (!token || !aiConfigured()) return null;
   const base = process.env.OPENAI_BASE_URL?.replace(/\/+$/u, '') || (direct ? 'https://api.openai.com/v1' : 'https://ai-gateway.vercel.sh/v1');
   const named = (model: string) => direct || model.includes('/') ? model : `openai/${model}`;

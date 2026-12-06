@@ -1,5 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import { NextRequest, NextResponse } from 'next/server';
+import { secret } from '@/lib/policy-ai';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -14,7 +15,7 @@ async function openai(path: string, body: object) {
     const base = process.env.OPENAI_BASE_URL?.replace(/\/+$/u, '') || 'https://api.openai.com/v1';
     const response = await fetch(`${base}${path}`, {
       method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(15000),
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY!.trim()}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${secret(process.env.OPENAI_API_KEY)}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
     if (response.ok) return 'ok';
