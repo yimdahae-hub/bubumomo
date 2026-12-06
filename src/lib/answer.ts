@@ -88,7 +88,7 @@ export async function answerQuestion(question: string, history: ChatTurn[] = [],
   if (grounded && plan && !wantsPolicy && !region) {
     return {
       status: careMatches.length || excerpts.length || guides.length ? 'answered' : 'insufficient', mode: 'ai', claims: [], checks: [], inquiry: '',
-      reply: plan.reply ?? (careMatches.length ? '질문과 가까운 육아길잡이를 찾았어요. 아래 내용을 살펴보세요.' : '검토한 자료에서 관련 내용을 찾지 못했어요. 가정위탁 제도나 아이 돌봄에 대해 물어봐 주세요.'),
+      reply: plan.reply ?? (careMatches.length ? '질문과 가까운 육아길잡이를 찾았어요. 아래 내용을 살펴보세요.' : '이 부분은 정확한 답변을 드리기 어려워요. 가정위탁 상담 전화나 지역 가정위탁지원센터에 문의해 보세요.'),
       ...(careMatches.length ? { careMatches } : {}), ...quoted, retrieval,
     };
   }
