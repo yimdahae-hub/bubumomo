@@ -36,7 +36,7 @@ export const knowledgeDocs: readonly KnowledgeDoc[] = [
   })),
   ...developmentSupportGuides.map((guide): KnowledgeDoc => ({
     id: `guide:${guide.id}`, kind: 'guide', title: guide.title,
-    text: `아이 발달과 놀이 안내. ${guide.source} ${guide.pages}쪽 요약. ${guide.title}\n${guide.text}`,
+    text: `${guide.title}\n${guide.text}\n(${guide.source} ${guide.pages}쪽 요약)`,
   })),
   ...manualChunks.map((chunk): KnowledgeDoc => {
     const id = `manual:${chunk.id}`;
@@ -67,4 +67,24 @@ const supportGuides = new Map(developmentSupportGuides.map((guide) => [`guide:${
 export function supportGuide(id: string) {
   const guide = supportGuides.get(id);
   return guide && { title: guide.title, pages: guide.pages, text: guide.text, source: guide.source };
+}
+
+const bigrams = (text: string) => { const compact = text.replace(/[^\p{L}\p{N}]/gu, ''); return new Set(Array.from({ length: Math.max(compact.length - 1, 0) }, (_, index) => compact.slice(index, index + 2))); };
+const lexicon = knowledgeDocs.map((doc) => ({ doc, title: bigrams(doc.title), body: bigrams(doc.text) }));
+const rarity = new Map<string, number>();
+for (const { body } of lexicon) for (const pair of body) rarity.set(pair, (rarity.get(pair) ?? 0) + 1);
+
+/**
+ * Word-level match to back up the vector search: finds items that share rare character pairs with the question,
+ * so an exact term such as "추적검사 요망" reaches its card even when the embedding ranks it low.
+ */
+export function keywordMatches(question: string, limit = 2): KnowledgeDoc[] {
+  const asked = [...bigrams(question)];
+  if (asked.length < 7) return [];
+  const weight = (pair: string) => Math.log(knowledgeDocs.length / (rarity.get(pair) ?? knowledgeDocs.length));
+  const total = asked.reduce((sum, pair) => sum + weight(pair), 0) || 1;
+  return lexicon
+    .map(({ doc, title, body }) => ({ doc, score: asked.reduce((sum, pair) => sum + (title.has(pair) ? 2 : body.has(pair) ? 1 : 0) * weight(pair), 0) / total }))
+    .filter(({ doc, score }) => doc.kind !== 'manual' && score >= 0.45)
+    .sort((left, right) => right.score - left.score).slice(0, limit).map(({ doc }) => doc);
 }

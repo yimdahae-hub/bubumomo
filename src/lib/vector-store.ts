@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
-import { knowledgeById, knowledgeDocs, type KnowledgeDoc } from '@/lib/knowledge';
+import { keywordMatches, knowledgeById, knowledgeDocs, type KnowledgeDoc } from '@/lib/knowledge';
 
 export type QueryRunner = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
 export type Embedder = (texts: string[]) => Promise<number[][]>;
@@ -63,7 +63,7 @@ async function syncKnowledge(run: QueryRunner, embed: Embedder, model: string) {
 }
 
 /** Finds the reviewed items closest in meaning to the query, by cosine similarity in pgvector. */
-export async function searchKnowledge(query: string, options: { embed: Embedder; model: string; limit?: number; run?: QueryRunner }): Promise<KnowledgeHit[]> {
+export async function searchKnowledge(query: string, options: { embed: Embedder; model: string; limit?: number; run?: QueryRunner; keywords?: string }): Promise<KnowledgeHit[]> {
   const run = options.run ?? defaultRunner();
   const key = `${options.model}:${knowledgeDocs.length}`;
   if (indexed?.key !== key) {
@@ -81,8 +81,14 @@ export async function searchKnowledge(query: string, options: { embed: Embedder;
     `SELECT id, 1 - (embedding <=> $1::vector) AS similarity FROM ${table} WHERE kind ${operator} 'manual' ORDER BY embedding <=> $1::vector LIMIT $2`,
     [vector(queryEmbedding), count],
   );
-  const [reviewed, manual] = await Promise.all([lane('<>', Math.ceil(limit * 0.6)), lane('=', Math.floor(limit * 0.5))]);
-  const rows = [...reviewed, ...manual].sort((left, right) => Number(right.similarity) - Number(left.similarity));
+  // Hybrid search: items that match the question's own words are added to what the vectors found.
+  const exact = keywordMatches(options.keywords ?? query).map((doc) => doc.id);
+  const [reviewed, manual, matched] = await Promise.all([
+    lane('<>', Math.ceil(limit * 0.6)), lane('=', Math.floor(limit * 0.5)),
+    exact.length ? run(`SELECT id, 1 - (embedding <=> $1::vector) AS similarity FROM ${table} WHERE id = ANY($2::text[])`, [vector(queryEmbedding), exact]) : [],
+  ]);
+  const seen = new Set<string>();
+  const rows = [...matched, ...reviewed, ...manual].filter((row) => !seen.has(String(row.id)) && seen.add(String(row.id))).sort((left, right) => Number(right.similarity) - Number(left.similarity));
   return rows.flatMap((row) => {
     const doc = knowledgeById.get(String(row.id));
     return doc ? [{ doc, similarity: Number(row.similarity) }] : [];

@@ -32,7 +32,7 @@ async function retrieve(question: string, history: ChatTurn[], note = '') {
   if (!aiConfigured() || !vectorStoreConfigured()) return undefined;
   try {
     const query = [history.at(-1)?.question, question, note].filter(Boolean).join('\n');
-    return await searchKnowledge(query, { embed: embedTexts, model: embeddingModel(), limit: 9, run: options.run });
+    return await searchKnowledge(query, { embed: embedTexts, model: embeddingModel(), limit: 9, run: options.run, keywords: question });
   } catch (error) {
     console.warn('Wefam knowledge search unavailable', error instanceof Error ? error.message.slice(0, 80) : '');
   }
