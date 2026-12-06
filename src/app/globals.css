@@ -477,3 +477,8 @@ body { font-weight: 400; letter-spacing: -.01em; }
 .stage-questions button:hover { color: var(--accent-dark); }
 .stage-questions svg { flex: none; color: var(--muted); }
 .stage-link { display: inline-flex; }
+
+.stage-next { min-height: 38px; padding: .3rem .8rem; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: .88rem; font-weight: 620; cursor: pointer; white-space: nowrap; }
+.stage-next:hover { background: var(--accent-dark); }
+.stage-foot { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.stage-foot .text-link { background: none; border: 0; padding: 0; font: inherit; font-size: .85rem; color: var(--muted); cursor: pointer; }

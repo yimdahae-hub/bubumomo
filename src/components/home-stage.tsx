@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ChevronRight, HeartHandshake, Hourglass, Search } from 'lucide-react';
+import { loadJournalProfile } from '@/lib/journal-storage';
 import { HomeToday } from './home-today';
 import { useQuestionDraft } from './question-draft';
 
@@ -29,7 +30,9 @@ const stages = {
   },
 } as const;
 type Stage = keyof typeof stages;
-const order: Stage[] = ['caring', 'waiting', 'curious'];
+const order: Stage[] = ['curious', 'waiting', 'caring'];
+/** The road only goes forward, so each stage offers one step to the next. */
+const next = { curious: { to: 'waiting', label: '신청했어요' }, waiting: { to: 'caring', label: '아이가 왔어요' } } as const;
 
 /** Carers come at three points of the same road. The home asks once and then puts what that point needs first. */
 export function HomeStage() {
@@ -41,12 +44,15 @@ export function HomeStage() {
   useEffect(() => {
     let saved: string | null = null;
     try { saved = localStorage.getItem(key); } catch { /* storage unavailable */ }
-    Promise.resolve().then(() => { setStage(order.find((name) => name === saved)); setReady(true); });
+    const chosen = order.find((name) => name === saved);
+    // A carer who already saved a child's details is living with the child, whatever was chosen before.
+    loadJournalProfile().then((profile) => Boolean(profile.nickname || profile.arrival || profile.birthday), () => false)
+      .then((hasChild) => { setStage(hasChild ? 'caring' : chosen); setReady(true); });
   }, []);
 
-  function choose(next?: Stage) {
-    try { if (next) localStorage.setItem(key, next); else localStorage.removeItem(key); } catch { /* keep for this visit */ }
-    setStage(next);
+  function choose(chosen?: Stage) {
+    try { if (chosen) localStorage.setItem(key, chosen); else localStorage.removeItem(key); } catch { /* keep for this visit */ }
+    setStage(chosen);
   }
 
   if (!ready) return null;
@@ -54,7 +60,7 @@ export function HomeStage() {
   if (!stage) return (
     <section className="dashboard-panel home-stage" aria-labelledby="home-stage-title">
       <h2 id="home-stage-title">어떤 상황이신가요?</h2>
-      <p className="home-stage-lead">고르시면 지금 필요한 안내를 먼저 보여드려요. 언제든 바꿀 수 있어요.</p>
+      <p className="home-stage-lead">한 번만 고르시면 다음부터는 맞는 안내가 바로 나와요.</p>
       <div className="stage-options">
         {order.map((name) => { const Icon = stages[name].icon; return <button type="button" key={name} onClick={() => choose(name)}><span className="stage-icon"><Icon size={22} aria-hidden="true" /></span><span>{stages[name].ask}</span><ChevronRight size={20} aria-hidden="true" /></button>; })}
       </div>
@@ -62,17 +68,16 @@ export function HomeStage() {
   );
 
   const current = stages[stage];
-  return (
-    <>
-      <section className="dashboard-panel home-stage" aria-labelledby="home-stage-title">
-        <div className="panel-heading"><h2 id="home-stage-title">{current.name}</h2><button type="button" className="text-link" onClick={() => choose()}>상황 바꾸기</button></div>
-        <p className="home-stage-lead">{current.lead}</p>
-        <ul className="stage-questions">
-          {current.questions.map((question) => <li key={question}><button type="button" onClick={() => { setDraft(question); router.push('/ask'); }}><span>{question}</span><ChevronRight size={18} aria-hidden="true" /></button></li>)}
-        </ul>
-        <Link href={current.link.href} className="button outline stage-link">{current.link.label}</Link>
-      </section>
-      {stage === 'caring' && <HomeToday />}
-    </>
+  const step = stage === 'caring' ? undefined : next[stage];
+  const guide = (
+    <section className="dashboard-panel home-stage" aria-labelledby="home-stage-title">
+      <div className="panel-heading"><h2 id="home-stage-title">{stage === 'caring' ? '자주 묻는 질문' : current.name}</h2>{step && <button type="button" className="stage-next" onClick={() => choose(step.to)}>{step.label}</button>}</div>
+      {stage !== 'caring' && <p className="home-stage-lead">{current.lead}</p>}
+      <ul className="stage-questions">
+        {current.questions.map((question) => <li key={question}><button type="button" onClick={() => { setDraft(question); router.push('/ask'); }}><span>{question}</span><ChevronRight size={18} aria-hidden="true" /></button></li>)}
+      </ul>
+      <div className="stage-foot"><Link href={current.link.href} className="button outline stage-link">{current.link.label}</Link><button type="button" className="text-link" onClick={() => choose()}>상황 다시 고르기</button></div>
+    </section>
   );
+  return stage === 'caring' ? <><HomeToday />{guide}</> : guide;
 }
