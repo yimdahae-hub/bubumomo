@@ -1,11 +1,14 @@
 'use client';
 
-import { Baby, CalendarHeart, CakeSlice, Settings2 } from 'lucide-react';
+import { Baby, CalendarHeart, CakeSlice, HeartHandshake, Settings2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { dateLabel, daysBetween, journalMilestones, type JournalProfile } from '@/lib/journal';
+import { dateLabel, daysBetween, journalMilestones, type JournalProfile, type PastChild } from '@/lib/journal';
 
-export function JournalProfileCard({ profile, today, onSave }: { profile: JournalProfile; today: string; onSave: (profile: JournalProfile) => Promise<void> }) {
+export function JournalProfileCard({ profile, today, onSave, onFarewell }: { profile: JournalProfile; today: string; onSave: (profile: JournalProfile) => Promise<void>; onFarewell: (left: string) => Promise<void> }) {
   const [editing, setEditing] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [left, setLeft] = useState(today);
+  const [busy, setBusy] = useState(false);
   const hasDates = Boolean(profile.arrival || profile.birthday);
   const hasProfile = hasDates || Boolean(profile.nickname);
   const arrivalDays = profile.arrival ? daysBetween(profile.arrival, today) : null;
@@ -15,12 +18,18 @@ export function JournalProfileCard({ profile, today, onSave }: { profile: Journa
       <div className="journal-profile-header">
         <span className="icon-box"><Baby size={22} aria-hidden="true" /></span>
         <h2 id="journal-profile-title">{profile.nickname || '아이 정보'}</h2>
-        {!editing && <button type="button" className="text-link" onClick={() => setEditing(true)}><Settings2 size={16} aria-hidden="true" /> {hasProfile ? '아이 정보 수정' : '아이 정보 설정'}</button>}
+        {!editing && !leaving && <button type="button" className="text-link" onClick={() => setEditing(true)}><Settings2 size={16} aria-hidden="true" /> {hasProfile ? '아이 정보 수정' : '아이 정보 설정'}</button>}
       </div>
       {!editing && (hasDates ? <dl className="journal-counters">
         {arrivalDays !== null && <div><dt><CalendarHeart size={17} aria-hidden="true" /> 우리 집에 온 지</dt><dd>{arrivalDays === 0 ? '오늘 왔어요' : `${arrivalDays.toLocaleString('ko-KR')}일`}</dd></div>}
         {birthdayDays !== null && <div><dt><CakeSlice size={17} aria-hidden="true" /> 태어난 지</dt><dd>{birthdayDays.toLocaleString('ko-KR')}일</dd></div>}
       </dl> : <p className="journal-hint">집에 온 날을 넣으면 일주일과 한 달이 언제인지 볼 수 있어요.</p>)}
+      {!editing && !leaving && hasProfile && <button type="button" className="text-link journal-farewell-link" onClick={() => { setLeft(today); setLeaving(true); }}><HeartHandshake size={16} aria-hidden="true" /> 아이가 떠났어요 · 새 아이 맞이하기</button>}
+      {leaving && <div className="journal-farewell">
+        <p><strong>{profile.nickname || '아이'}와 함께한 시간을 마무리할까요?</strong> 남긴 기록과 사진은 지워지지 않고 ‘함께 지냈던 아이’에 그대로 남아요. 그다음 새 아이 정보를 입력할 수 있어요.</p>
+        <label className="journal-field"><span>떠난 날</span><input type="date" value={left} min={profile.arrival || undefined} max={today} onChange={(event) => setLeft(event.target.value)} /></label>
+        <div className="journal-form-actions"><button type="button" className="button outline" disabled={busy} onClick={() => setLeaving(false)}>취소</button><button type="button" className="button primary" disabled={busy || !left || left > today || Boolean(profile.arrival && left < profile.arrival)} onClick={async () => { setBusy(true); try { await onFarewell(left); setLeaving(false); } finally { setBusy(false); } }}>{busy ? '저장 중' : '마무리하고 보관'}</button></div>
+      </div>}
       {editing && <JournalProfileForm profile={profile} today={today} onCancel={() => setEditing(false)} onSave={async (updated) => { await onSave(updated); setEditing(false); }} />}
     </section>
   );
@@ -74,6 +83,20 @@ export function JournalMilestones({ arrival, today, disabled, onRecord }: { arri
             {until > 0 ? <span className="milestone-status" aria-label={`${until}일 남음`}>D-{until}</span> : <button type="button" className="text-link" disabled={disabled} aria-label={`${label} 기념 남기기`} onClick={() => onRecord(date, label)}>{until === 0 ? '오늘 기념하기' : '기념 남기기'}</button>}
           </li>;
         })}
+      </ul>
+    </section>
+  );
+}
+
+export function PastChildren({ past, disabled, onBrowse }: { past: PastChild[]; disabled: boolean; onBrowse: (month: string) => void }) {
+  return (
+    <section className="dashboard-panel journal-past" aria-labelledby="journal-past-title">
+      <div className="panel-heading"><h2 id="journal-past-title"><HeartHandshake size={20} aria-hidden="true" /> 함께 지냈던 아이</h2></div>
+      <ul>
+        {past.map((child, index) => <li key={`${child.left}-${index}`}>
+          <div><strong>{child.nickname || '이름 없이 남긴 아이'}</strong><span>{child.arrival ? `${child.arrival.replaceAll('-', '.')} ~ ${child.left.replaceAll('-', '.')} · ${(daysBetween(child.arrival, child.left) + 1).toLocaleString('ko-KR')}일` : `${child.left.replaceAll('-', '.')}까지`}</span></div>
+          <button type="button" className="text-link" disabled={disabled} onClick={() => onBrowse(child.left.slice(0, 7))}>기록 보기</button>
+        </li>)}
       </ul>
     </section>
   );

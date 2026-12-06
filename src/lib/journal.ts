@@ -1,6 +1,17 @@
 export type JournalProfile = { nickname: string; arrival: string; birthday: string };
 export type JournalEntry = { id: string; date: string; note: string; photo: Blob | null; createdAt: number };
 
+/** A child who lived here before: the profile as it was, plus the day the placement ended. Their records stay in the journal. */
+export type PastChild = JournalProfile & { left: string };
+
+/** Whose time a record belongs to, judged by its date. Earlier children are matched by the days they lived here. */
+export function childOn(date: string, profile: JournalProfile, past: PastChild[]) {
+  const earlier = past.find((child) => child.arrival && child.arrival <= date && date <= child.left);
+  if (earlier) return earlier.nickname || '함께 지냈던 아이';
+  const lastLeft = past.reduce((latest, child) => child.left > latest ? child.left : latest, '');
+  return profile.nickname && date >= (profile.arrival || lastLeft) ? profile.nickname : '';
+}
+
 export const emptyJournalProfile: JournalProfile = { nickname: '', arrival: '', birthday: '' };
 export const noteLimit = 180;
 const dayLength = 86_400_000;

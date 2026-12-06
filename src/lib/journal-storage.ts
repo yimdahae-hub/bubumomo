@@ -1,4 +1,4 @@
-import { emptyJournalProfile, type JournalEntry, type JournalProfile } from './journal';
+import { emptyJournalProfile, type JournalEntry, type JournalProfile, type PastChild } from './journal';
 
 type Store = 'settings' | 'entries';
 const pageDays = 10;
@@ -34,12 +34,13 @@ async function runJournalTransaction<T>(store: Store, mode: IDBTransactionMode, 
 }
 
 export async function loadJournal() {
-  const [profile, months, page] = await Promise.all([
+  const [profile, past, months, page] = await Promise.all([
     runJournalTransaction<JournalProfile | undefined>('settings', 'readonly', (store) => store.get('profile')),
+    loadPastChildren(),
     loadJournalMonths(),
     loadJournalPage(),
   ]);
-  return { profile: profile || emptyJournalProfile, months, page };
+  return { profile: profile || emptyJournalProfile, past, months, page };
 }
 
 async function readJournalDates<T>(read: (index: IDBIndex, finish: (value: T) => void) => void): Promise<T> {
@@ -98,8 +99,38 @@ export function loadJournalPage(month = '', before?: string) {
   });
 }
 
-export const saveJournalProfile = (profile: JournalProfile) => runJournalTransaction('settings', 'readwrite', (store) => store.put(profile, 'profile'));
-export const saveJournalEntry = (entry: JournalEntry) => runJournalTransaction('entries', 'readwrite', (store) => store.put(entry));
+/** Asks the browser not to clear this site's data when the phone runs low on space. Browsers may decline; saving still works. */
+function keepStorage() {
+  try { void navigator.storage?.persist?.().catch(() => false); } catch { /* not supported */ }
+}
+
+export function saveJournalProfile(profile: JournalProfile) {
+  keepStorage();
+  return runJournalTransaction('settings', 'readwrite', (store) => store.put(profile, 'profile'));
+}
+
+export async function loadPastChildren() {
+  return await runJournalTransaction<PastChild[] | undefined>('settings', 'readonly', (store) => store.get('past')) || [];
+}
+
+/** Ends the current placement: the child moves to the list of earlier children and the profile is cleared for the next child. */
+export async function farewellChild(profile: JournalProfile, left: string) {
+  const past = [{ ...profile, left }, ...await loadPastChildren()];
+  const database = await openJournal();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction('settings', 'readwrite');
+      transaction.objectStore('settings').put(past, 'past');
+      transaction.objectStore('settings').put(emptyJournalProfile, 'profile');
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = () => reject(transaction.error || new Error('저장소 작업이 중단됐어요.'));
+    });
+  } finally {
+    database.close();
+  }
+  return past;
+}
+export const saveJournalEntry = (entry: JournalEntry) => (keepStorage(), runJournalTransaction('entries', 'readwrite', (store) => store.put(entry)));
 export const removeJournalEntry = (id: string) => runJournalTransaction('entries', 'readwrite', (store) => store.delete(id));
 
 export async function prepareJournalPhoto(file: File): Promise<Blob> {

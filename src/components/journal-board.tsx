@@ -2,16 +2,17 @@
 
 import { CalendarDays, Image as ImageIcon, LockKeyhole, MessageSquareText, NotebookPen, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { dateKey, dateLabel, emptyJournalProfile, groupJournalEntries, monthLabel, type JournalEntry, type JournalProfile } from '@/lib/journal';
-import { loadJournal, loadJournalMonths, loadJournalPage, removeJournalEntry, saveJournalEntry, saveJournalProfile } from '@/lib/journal-storage';
+import { childOn, dateKey, dateLabel, emptyJournalProfile, groupJournalEntries, monthLabel, type JournalEntry, type JournalProfile, type PastChild } from '@/lib/journal';
+import { farewellChild, loadJournal, loadJournalMonths, loadJournalPage, removeJournalEntry, saveJournalEntry, saveJournalProfile } from '@/lib/journal-storage';
 import { JournalEditor } from './journal-editor';
 import { JournalPhoto } from './journal-photo';
-import { JournalMilestones, JournalProfileCard } from './journal-profile';
+import { JournalMilestones, JournalProfileCard, PastChildren } from './journal-profile';
 
 type Draft = { date: string; note?: string; entry?: JournalEntry };
 
 export function JournalBoard() {
   const [profile, setProfile] = useState<JournalProfile>(emptyJournalProfile);
+  const [past, setPast] = useState<PastChild[]>([]);
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [months, setMonths] = useState<string[]>([]);
   const [month, setMonth] = useState('');
@@ -29,9 +30,10 @@ export function JournalBoard() {
 
   useEffect(() => {
     let current = true;
-    loadJournal().then(({ profile, months, page }) => {
+    loadJournal().then(({ profile, past, months, page }) => {
       if (!current) return;
       setProfile(profile);
+      setPast(past);
       setMonths(months);
       setEntries(page.entries);
       setNextBefore(page.nextBefore);
@@ -80,6 +82,12 @@ export function JournalBoard() {
     setNotice('아이 정보를 저장했어요.');
   }
 
+  async function farewell(left: string) {
+    setPast(await farewellChild(profile, left));
+    setProfile(emptyJournalProfile);
+    setNotice('함께한 기록을 보관했어요. 새 아이가 오면 아이 정보를 입력해 주세요.');
+  }
+
   async function saveEntry(entry: JournalEntry) {
     await saveJournalEntry(entry);
     const entryMonth = entry.date.slice(0, 7);
@@ -113,13 +121,14 @@ export function JournalBoard() {
         <div><h1>우리의 기록</h1><p>오늘 함께한 순간을 한 줄이나 사진으로 남겨보세요.</p></div>
         <button type="button" className="button primary" disabled={loadState !== 'ready' || Boolean(draft) || deleting || loadingDates} onClick={() => openDraft({ date: today })}><Plus size={19} aria-hidden="true" /> 기록 남기기</button>
       </header>
-      <p className="journal-local"><LockKeyhole size={16} aria-hidden="true" /> 기록과 사진은 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 사라질 수 있어요.</p>
+      <p className="journal-local"><LockKeyhole size={16} aria-hidden="true" /> 기록과 사진은 이 휴대폰(브라우저)에만 저장돼요. 다시 들어와도 그대로 있지만, 브라우저 데이터를 지우거나 다른 기기로 바꾸면 보이지 않아요.</p>
       {loadState === 'loading' && <p className="dashboard-panel journal-loading" role="status">기록을 불러오는 중이에요.</p>}
       {loadState === 'failed' && <p className="callout" role="alert">브라우저 저장소를 열지 못했어요. 저장 권한이나 브라우저 설정을 확인해 주세요.</p>}
       {loadState === 'ready' && <>
         <div className="journal-overview">
-          <JournalProfileCard profile={profile} today={today} onSave={saveProfile} />
+          <JournalProfileCard profile={profile} today={today} onSave={saveProfile} onFarewell={farewell} />
           {profile.arrival && <JournalMilestones arrival={profile.arrival} today={today} disabled={Boolean(draft) || deleting || loadingDates} onRecord={(date, note) => openDraft({ date, note })} />}
+          {past.length > 0 && <PastChildren past={past} disabled={Boolean(draft) || deleting || loadingDates} onBrowse={(selected) => browseDates(selected)} />}
         </div>
         {draft && <JournalEditor entry={draft.entry} initialDate={draft.date} initialNote={draft.note} today={today} onSave={saveEntry} onCancel={() => setDraft(undefined)} />}
         {notice && <p className="journal-notice" role="status">{notice}</p>}
@@ -128,7 +137,7 @@ export function JournalBoard() {
           <div className="section-heading"><h2 id="journal-timeline-title">날짜별 기록</h2><label className="journal-month"><span className="sr-only">기록 월 선택</span><select value={month} disabled={Boolean(draft) || deleting || loadingDates} onChange={(event) => browseDates(event.target.value)}><option value="">전체 기간</option>{monthOptions.map((key) => <option key={key} value={key}>{monthLabel(key)}</option>)}</select></label></div>
           {days.length === 0 ? <div className="empty-state journal-empty"><NotebookPen size={28} aria-hidden="true" /><h3>{month ? '이 달에 남긴 기록이 없어요' : '아직 남긴 기록이 없어요'}</h3><p>{month ? '다른 달을 선택해 보세요.' : '오늘 처음 해 본 일이나 같이 웃었던 일을 적어보세요.'}</p></div> : days.map(([date, dayEntries]) => (
             <section key={date} className="journal-day" aria-labelledby={`journal-day-${date}`}>
-              <h3 className="journal-day-label" id={`journal-day-${date}`}><CalendarDays size={18} aria-hidden="true" /> <time dateTime={date}>{dateLabel(date)}</time></h3>
+              <h3 className="journal-day-label" id={`journal-day-${date}`}><CalendarDays size={18} aria-hidden="true" /> <time dateTime={date}>{dateLabel(date)}</time>{childOn(date, profile, past) && <span className="journal-child">{childOn(date, profile, past)}</span>}</h3>
               {dayEntries.map((entry) => <article className="dashboard-panel journal-entry" key={entry.id}>
                 <div className="journal-entry-main">
                   <span className={`journal-entry-icon${entry.photo ? ' is-photo' : ''}`}>{entry.photo ? <ImageIcon size={19} aria-hidden="true" /> : <MessageSquareText size={19} aria-hidden="true" />}</span>
