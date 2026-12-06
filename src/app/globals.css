@@ -535,3 +535,12 @@ body { font-weight: 400; letter-spacing: -.01em; }
 .form-panel.chat-input .household-toggle { margin: 0; font-size: .85rem; }
 .form-panel.chat-input .household-toggle small { display: none; }
 @media (min-width: 900px) { .form-panel.chat-input { bottom: 12px; } }
+
+/* Listening is shown as a pulsing microphone so it is clear the app is waiting for speech. */
+@keyframes listening-pulse { 0% { box-shadow: 0 0 0 0 #bd4a3566; } 100% { box-shadow: 0 0 0 12px #bd4a3500; } }
+.voice-button.listening, .home-question button.home-voice.listening { animation: listening-pulse 1.2s ease-out infinite; }
+.form-panel.chat-input .voice-button.listening { font-size: .8rem; gap: .3rem; }
+.home-question { flex-wrap: wrap; }
+.home-question input { flex: 1; width: auto; }
+.home-listening { flex-basis: 100%; margin: .2rem 0 .3rem; color: var(--accent-dark); font-size: .88rem; }
+@media (prefers-reduced-motion: reduce) { .voice-button.listening, .home-question button.home-voice.listening { animation: none; } }

@@ -87,7 +87,7 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
         </div>
         <div className="label-row"><label htmlFor="policy-question">{started ? '더 궁금한 점이 있나요?' : '궁금하신 것이 있으신가요?'}</label><span>{question.length}/240</span></div>
         <div className="question-box"><textarea id="policy-question" ref={input} name="question" value={question} maxLength={240} minLength={3} required disabled={busy} rows={started ? 1 : 4} placeholder={started ? '이어서 물어보세요' : '예: 해외 여행을 앞두고 있어요. 위탁 아동 여권은 어떻게 신청하나요?'} onChange={(event) => setQuestion(event.target.value)} aria-describedby="question-privacy" />
-          {canListen && <button type="button" className={`voice-button${listening ? ' listening' : ''}`} disabled={busy} onClick={listen} aria-pressed={listening}><Mic size={18} aria-hidden="true" /> {listening ? '듣고 있어요' : '말로 묻기'}</button>}
+          {canListen && <button type="button" className={`voice-button${listening ? ' listening' : ''}`} disabled={busy && !listening} onClick={listen} aria-pressed={listening}><Mic size={18} aria-hidden="true" /> {listening ? '듣는 중 · 누르면 멈춰요' : '말로 묻기'}</button>}
         </div>
         {!started && <>
           <p className="example-label"><Sparkles size={16} aria-hidden="true" /> 이렇게 물어볼 수 있어요</p>
