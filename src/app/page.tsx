@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { Baby, BookOpen, ExternalLink, FileCheck2, HandCoins, HouseHeart, Landmark, MessageSquareText, NotebookPen, Phone, Sprout, WalletCards } from 'lucide-react';
+import { Baby, BookOpen, FileCheck2, HandCoins, HouseHeart, Landmark, MapPin, MessageSquareText, NotebookPen, Phone, Sprout, WalletCards } from 'lucide-react';
 import { HomeQuestion } from '@/components/home-question';
 import { HomeStage } from '@/components/home-stage';
-import { ages, brandName, examples, finderName, officialGuide, supportPhone, supportTel } from '@/lib/content';
+import { ages, brandName, examples, finderName, supportPhone, supportTel } from '@/lib/content';
 
 const policyIcons = { apply: FileCheck2, bank: WalletCards, support: HandCoins, return: HouseHeart };
 const ageIcons = { infant: Baby, toddler: Sprout, preschool: BookOpen, 'before-school': BookOpen, school: BookOpen };
@@ -58,7 +58,7 @@ export default function Home() {
           <section className="dashboard-panel home-support" aria-labelledby="home-support-heading">
             <div className="panel-heading"><h2 id="home-support-heading">가정위탁 상담</h2></div>
             <a href={supportTel} className="info-link"><Phone size={20} aria-hidden="true" /><span><strong>{supportPhone}</strong><small>가정위탁 상담 및 신청 문의</small></span></a>
-            <a href={officialGuide} target="_blank" rel="noreferrer" className="info-link"><ExternalLink size={19} aria-hidden="true" /><span><strong>지역 센터 찾기</strong><small>아동권리보장원 공식 연락처</small></span><span className="sr-only"> (새 창)</span></a>
+            <Link href="/centers" className="info-link"><MapPin size={19} aria-hidden="true" /><span><strong>지역 센터 찾기</strong><small>전국 18개 센터 주소와 전화번호</small></span></Link>
           </section>
         </div>
       </div>

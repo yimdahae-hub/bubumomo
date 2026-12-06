@@ -48,7 +48,7 @@ export default async function AboutPage() {
           <h2><Phone size={21} /> 담당 기관에 연락하기</h2>
           <p>신청 서류, 지역별 지원, 개별 사례는 관할 기관에 확인해 주세요.</p>
           <a className="button primary" href={supportTel}><Phone size={18} /> 가정위탁 상담 {supportPhone}</a>
-          <ul className="about-links"><li><External href={officialGuide}>지역 가정위탁지원센터 연락처</External></li></ul>
+          <ul className="about-links"><li><Link href="/centers">지역 가정위탁지원센터 찾기</Link></li></ul>
         </section>
         <section className="about-panel about-transition" id="changes" aria-labelledby="care-transition-title">
           <h2 id="care-transition-title"><MessageCircleQuestion size={22} aria-hidden="true" /> 아이의 생활이 달라질 때</h2>

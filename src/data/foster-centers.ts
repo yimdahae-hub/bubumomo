@@ -31,6 +31,9 @@ const centers: Record<string, FosterCenter[]> = {
   제주특별자치도: [{ name: '제주가정위탁지원센터', address: '제주특별자치도 제주시 연삼로 22 3층', phone: '064-747-3273' }],
 };
 
+/** Every centre, grouped by province, in the order people usually look for them. */
+export const fosterCenterGroups = Object.entries(centers).map(([province, list]) => ({ province, list }));
+
 export function fosterCentersIn(province: string): FosterCenter[] {
   return Object.hasOwn(centers, province) ? centers[province] : [];
 }

@@ -184,7 +184,17 @@ const playGuides: Omit<SupportGuide, 'source'>[] = [
   },
 ];
 
+/** Points a carer often asks about that sit inside tables of the centre manual, restated so the search can find them. */
+const manualNotes: SupportGuide[] = [
+  {
+    id: 'manual-passport', title: '위탁아동 여권 신청에 필요한 서류', pages: '38, 93, 133',
+    source: '아동권리보장원 「가정위탁지원센터 업무매뉴얼」(2025)',
+    text: '해외여행을 앞두고 위탁아동의 여권을 만들 때 참고하는 내용입니다. 미성년자 여권은 원래 법정대리인(친권자나 후견인)의 동의가 필요하지만, 가정위탁으로 보호 중인 아동은 따로 정해진 서류로 신청할 수 있습니다. 준비 서류: 가정위탁보호 확인서와, 위탁가정의 부 또는 모가 작성한 신원보증인 동의서입니다. 확인서 발급: 가정위탁보호 확인서는 주민센터(행정복지센터)나 시·군·구청에서 발급받고, 정부24에서 온라인으로도 받을 수 있습니다. 신청 전 확인: 여권 사진과 신분 확인 서류 등 일반 준비물은 여권 접수 창구(시청·구청)에 미리 물어보고, 서류가 헷갈리면 지역 가정위탁지원센터에 문의하세요.',
+  },
+];
+
 export const developmentSupportGuides: SupportGuide[] = [
+  ...manualNotes,
   ...gyeonggiGuides.map((guide) => ({ ...guide, source: gyeonggi })),
   ...firstStepGuides.map((guide) => ({ ...guide, id: `first-${guide.id}`, source: firstSteps })),
   ...homeLinkGuides.map((guide) => ({ ...guide, id: `home-${guide.id}`, source: homeLink })),
