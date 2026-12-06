@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { BookOpen, House, HouseHeart, Landmark, MessageSquareText, NotebookPen, Phone } from 'lucide-react';
 import { brandName, finderName, supportPhone, supportTel } from '@/lib/content';
+import { TextSize } from './text-size';
 
 const destinations = [
   { href: '/', label: '홈', icon: House },
@@ -71,7 +72,10 @@ export function SiteHeader() {
           <div className="topbar-mobile-brand"><Brand iconOnly={pathname === '/'} /></div>
           <span className="topbar-location">{page?.label || brandName}</span>
         </div>
-        <Link href="/about#support" className="topbar-support"><Phone size={17} aria-hidden="true" /> 상담 기관</Link>
+        <div className="topbar-actions">
+          <TextSize />
+          <Link href="/about#support" className="topbar-support"><Phone size={17} aria-hidden="true" /> <span>상담 기관</span></Link>
+        </div>
       </div>
     </header>
   );

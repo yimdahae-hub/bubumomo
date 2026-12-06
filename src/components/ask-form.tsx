@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AlertCircle, ExternalLink, LoaderCircle, MessageCircle, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
+import { AlertCircle, ExternalLink, LoaderCircle, MessageCircle, Mic, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
 import { ageInWords, monthsSince } from '@/lib/child-stage';
 import { finderExamples, officialGuide, type FinderAnswer } from '@/lib/content';
 import { useHousehold } from '@/lib/household';
@@ -59,6 +59,26 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
     }
   }
 
+  // Speaking is easier than typing for many carers. Offered only where the browser can turn speech into text.
+  const [canListen, setCanListen] = useState(false);
+  const [listening, setListening] = useState(false);
+  useEffect(() => { Promise.resolve().then(() => setCanListen('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)); }, []);
+
+  function listen() {
+    type Recognition = { lang: string; interimResults: boolean; onresult: (event: { results: { 0: { transcript: string } }[] }) => void; onend: () => void; onerror: () => void; start: () => void };
+    const source = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+    const Recognizer = source.SpeechRecognition ?? source.webkitSpeechRecognition;
+    if (!Recognizer || listening) return;
+    const recognition = new Recognizer();
+    recognition.lang = 'ko-KR';
+    recognition.interimResults = false;
+    recognition.onresult = (event) => setQuestion((current) => `${current} ${event.results[0][0].transcript}`.trim().slice(0, 240));
+    recognition.onend = () => setListening(false);
+    recognition.onerror = () => setListening(false);
+    setListening(true);
+    recognition.start();
+  }
+
   const started = turns.length > 0;
 
   return (
@@ -82,8 +102,12 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
           <span className="icon-box"><MessageCircle size={23} aria-hidden="true" /></span><h2>{started ? '이어서 물어보기' : '질문 작성'}</h2>
           {started && <button type="button" className="text-link chat-reset" disabled={busy} onClick={() => { setTurns([]); setQuestion(''); setError(''); }}><RotateCcw size={15} aria-hidden="true" /> 새 대화</button>}
         </div>
+        <div className="label-row"><label htmlFor="policy-question">{started ? '더 궁금한 점이 있나요?' : '무엇이 궁금하세요?'}</label><span>{question.length}/240</span></div>
+        <div className="question-box"><textarea id="policy-question" ref={input} name="question" value={question} maxLength={240} minLength={3} required disabled={busy} rows={started ? 2 : 4} placeholder={started ? '예: 그럼 신청할 때 필요한 서류는요?' : '예: 위탁아동 통장 서류가 궁금해요. / 초1 아이가 급식 시간을 힘들어해요.'} onChange={(event) => setQuestion(event.target.value)} aria-describedby="question-privacy" />
+          {canListen && <button type="button" className={`voice-button${listening ? ' listening' : ''}`} disabled={busy} onClick={listen} aria-pressed={listening}><Mic size={18} aria-hidden="true" /> {listening ? '듣고 있어요' : '말로 묻기'}</button>}
+        </div>
         {!started && <>
-          <p className="example-label"><Sparkles size={16} aria-hidden="true" /> 예시 질문</p>
+          <p className="example-label"><Sparkles size={16} aria-hidden="true" /> 이렇게 물어볼 수 있어요</p>
           <div className="question-links">
             {finderExamples.map((example) => <button type="button" className="chip" key={example.id} disabled={busy} onClick={() => {
               setQuestion(example.question);
@@ -91,10 +115,8 @@ export function AskForm({ initialQuestion }: { initialQuestion: string }) {
             }}>{example.title}</button>)}
           </div>
         </>}
-        <div className="label-row"><label htmlFor="policy-question">{started ? '더 궁금한 점이 있나요?' : '무엇이 궁금하세요?'}</label><span>{question.length}/240</span></div>
-        <textarea id="policy-question" ref={input} name="question" value={question} maxLength={240} minLength={3} required disabled={busy} rows={started ? 2 : 4} placeholder={started ? '예: 그럼 신청할 때 필요한 서류는요?' : '예: 위탁아동 통장 서류가 궁금해요. / 초1 아이가 급식 시간을 힘들어해요.'} onChange={(event) => setQuestion(event.target.value)} aria-describedby="question-privacy" />
-        {householdLabel && <label className="household-toggle"><input type="checkbox" checked={personal} disabled={busy} onChange={(event) => setPersonal(event.target.checked)} /> <span>우리 집 정보로 답하기 <strong>{householdLabel}</strong></span></label>}
-        <p className="privacy" id="question-privacy"><ShieldCheck size={18} /> 이름, 생년월일, 연락처, 보호 사유는 입력하지 마세요. AI 연결 시 질문은 외부 AI로 전달돼요. 우리 집 정보를 켜면 지역과 아이 나이(개월 수)만 함께 전달하고, 이름과 생일은 보내지 않아요. 앱에는 질문과 답변을 기록하지 않아요.</p>
+        {householdLabel && <label className="household-toggle"><input type="checkbox" checked={personal} disabled={busy} onChange={(event) => setPersonal(event.target.checked)} /> <span>우리 집 정보로 답하기 <strong>{householdLabel}</strong><small>지역과 아이 나이만 함께 보내요. 이름과 생일은 보내지 않아요.</small></span></label>}
+        <p className="privacy" id="question-privacy"><ShieldCheck size={18} /> 이름, 생일, 연락처, 보호 사유는 적지 마세요. 질문은 답을 만들기 위해 외부 AI로 전달되고, 앱에는 저장하지 않아요.</p>
         <button type="submit" className="button primary" disabled={busy || question.trim().length < 3}>
           {busy ? <LoaderCircle className="spinning" size={19} /> : <MessageCircle size={19} />}{busy ? '관련 자료를 찾고 있어요' : started ? '물어보기' : '자료 찾기'}
         </button>

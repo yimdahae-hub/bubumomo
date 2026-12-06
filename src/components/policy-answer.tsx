@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, BookOpenCheck, Check, ChevronDown, Clipboard, ExternalLink, FileText, Landmark, MapPin, MessageCircleHeart, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, BookOpenCheck, Check, ChevronDown, Clipboard, ExternalLink, FileText, Landmark, MapPin, MessageCircleHeart, Search, Sparkles, Volume2 } from 'lucide-react';
 import { bokjiro, officialGuide, type Answer } from '@/lib/content';
 import { manualSource } from '@/lib/manual-source';
+
+/** One sentence per line reads more easily than a block, especially at large text sizes. */
+const sentences = (text: string) => text.split(/(?<=[.?!])\s+(?=[^\s])/u).filter(Boolean);
 
 const kindLabels = { policy: '제도 자료', care: '육아 카드', stage: '발달 안내', manual: '매뉴얼 원문', guide: '육아·발달 자료' };
 
@@ -11,6 +14,21 @@ export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest
   const result = useRef<HTMLElement>(null);
   const [copy, setCopy] = useState<'idle' | 'done' | 'error'>('idle');
   const welfareItems = answer.welfareItems ?? [];
+  const [canSpeak, setCanSpeak] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  useEffect(() => { Promise.resolve().then(() => setCanSpeak('speechSynthesis' in window)); return () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }; }, []);
+
+  function readAloud() {
+    if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; }
+    const voice = new SpeechSynthesisUtterance(answer.reply);
+    voice.lang = 'ko-KR';
+    voice.rate = 0.95;
+    voice.onend = () => setSpeaking(false);
+    voice.onerror = () => setSpeaking(false);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(voice);
+    setSpeaking(true);
+  }
   const firstSource = answer.claims[0]?.source;
 
   useEffect(() => { if (latest) result.current?.focus(); }, [answer, latest]);
@@ -41,7 +59,8 @@ export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest
       {answer.reply && (
         <article className="result-card chat-reply">
           <p className="finder-result-label"><MessageCircleHeart size={16} aria-hidden="true" /> 검토한 자료를 바탕으로 AI가 정리했어요</p>
-          <p className="chat-reply-text">{answer.reply}</p>
+          <div className="chat-reply-text">{sentences(answer.reply).map((line, index) => <p key={index}>{line}</p>)}</div>
+          {canSpeak && <button type="button" className="read-aloud" onClick={readAloud} aria-pressed={speaking}><Volume2 size={17} aria-hidden="true" /> {speaking ? '읽기 멈추기' : '소리 내어 읽기'}</button>}
         </article>
       )}
 
@@ -160,7 +179,10 @@ export function PolicyAnswer({ answer, latest = true }: { answer: Answer; latest
           {answer.guides.map(({ title, pages, text, source }, index) => (
             <details className="excerpt" key={title} open={index === 0}>
               <summary>{title} <span className="excerpt-page">{pages}쪽</span></summary>
-              <p className="excerpt-text">{text}</p>
+              <ul className="guide-points">{sentences(text).map((line, index) => {
+                const label = line.match(/^([가-힣 ]{1,16}):\s/u);
+                return <li key={index}>{label ? <><strong>{label[1]}</strong> {line.slice(label[0].length)}</> : line}</li>;
+              })}</ul>
               <p className="excerpt-source">출처: {source} {pages}쪽</p>
             </details>
           ))}
