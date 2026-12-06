@@ -559,3 +559,8 @@ body { font-weight: 400; letter-spacing: -.01em; }
 .page-icon.about { color: #684458; background: #f1e5ed; }
 .page-icon.centers { color: #2f6b55; background: #e0f1ea; }
 @media (max-width: 520px) { .page-icon { width: 40px; height: 40px; border-radius: 13px; } .page-icon svg { width: 21px; height: 21px; } }
+
+.transition-list { list-style: none; margin: .8rem 0 1rem; padding: 0; display: grid; }
+.transition-list li { display: grid; gap: .1rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+.transition-list li:first-child { border-top: 0; }
+.transition-list span { color: var(--muted); font-size: .93rem; }

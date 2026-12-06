@@ -52,24 +52,14 @@ export default async function AboutPage() {
         </section>
         <section className="about-panel about-transition" id="changes" aria-labelledby="care-transition-title">
           <h2 id="care-transition-title"><MessageCircleQuestion size={22} aria-hidden="true" /> 아이의 생활이 달라질 때</h2>
-          <p>생활에 변화가 생길 때, 담당 가정위탁지원센터에 이렇게 물어보세요.</p>
-          <div className="transition-questions">
-            <div>
-              <h3>원가정으로 돌아갈 때</h3>
-              <ul>
-                <li>아이에게 누가, 언제, 어떤 말로 알려주면 좋을까요?</li>
-                <li>아이가 걱정하거나 궁금해하는 점은 어떻게 듣고, 복귀 준비에 전하면 좋을까요?</li>
-              </ul>
-            </div>
-            <div>
-              <h3>다른 위탁가정이나 시설로 옮기게 될 때</h3>
-              <ul>
-                <li>새로 지낼 곳과 만날 사람을 아이에게 어떻게 소개하면 좋을까요?</li>
-                <li>아이에게 익숙한 일과와 돌봄에 필요한 정보는 누구에게, 어떻게 전하면 좋을까요?</li>
-              </ul>
-            </div>
-          </div>
-          <a href="#support" className="text-link">담당 기관 연락처 보기</a>
+          <p>아이나 위탁가정의 생활에 변화가 생기면 담당 가정위탁지원센터에 먼저 알려 주세요. 센터가 필요한 절차와 지원을 함께 살펴봐요.</p>
+          <ul className="transition-list">
+            <li><strong>아이가 원가정으로 돌아갈 때</strong><span>아이에게 언제, 어떻게 알려주면 좋을지 센터와 함께 준비해요.</span></li>
+            <li><strong>위탁가정이 이사할 때</strong><span>주소가 바뀌면 담당 지자체와 지원 절차가 달라질 수 있어요.</span></li>
+            <li><strong>가족 구성원이 달라질 때</strong><span>함께 사는 가족이 늘거나 줄어드는 경우예요.</span></li>
+            <li><strong>그 밖에 생활 환경이 달라질 때</strong><span>보호자의 건강이나 직장, 아이의 학교처럼 돌봄에 영향을 주는 변화예요.</span></li>
+          </ul>
+          <Link href="/centers" className="button outline">우리 지역 센터 연락처 보기</Link>
         </section>
         <section className="about-panel">
           <h2><Landmark size={22} /> 공식 복지서비스 찾아보기</h2>
