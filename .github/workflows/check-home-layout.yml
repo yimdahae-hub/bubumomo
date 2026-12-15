@@ -1,0 +1,138 @@
+name: Verify the first mobile Home screen
+on:
+  push:
+    branches: [test/home-overview-after-caring]
+permissions:
+  contents: read
+jobs:
+  home-layout:
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --ipc=host
+    timeout-minutes: 8
+    env:
+      TEST_APP_URL: http://127.0.0.1:3001
+      BASELINE_APP_URL: https://bubumomo.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build and start the app
+        if: env.TEST_APP_URL == 'http://127.0.0.1:3001'
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 3001 > /tmp/bubumomo.log 2>&1 &
+      - name: Check the situation choices are on screen after tapping Home
+        run: |
+          mkdir -p "$RUNNER_TEMP/bubumomo-home-layout"
+          cd "$RUNNER_TEMP/bubumomo-home-layout"
+          npm init -y >/dev/null
+          npm install --no-save playwright@1.66.0
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { chromium, webkit, devices } = require('playwright');
+          const origin = process.env.TEST_APP_URL;
+          const baseline = process.env.BASELINE_APP_URL;
+          const mobile = { ...devices['iPhone 13'], viewport: { width: 375, height: 667 }, screen: { width: 375, height: 667 } };
+          const action = '위탁 아동과 같이 지내고 있어요';
+          const overview = '지금 어떤 상황이신가요?';
+
+          async function waitForSite() {
+            for (let attempt = 0; attempt < 30; attempt++) {
+              try {
+                if ((await fetch(origin, { signal: AbortSignal.timeout(4000) })).ok) return;
+              } catch {}
+              await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            throw new Error('App is unavailable');
+          }
+
+          async function checkCaring(browser, engine, address, saveProfile, verify) {
+            const context = await browser.newContext(mobile);
+            try {
+              const page = await context.newPage();
+              page.setDefaultTimeout(14000);
+              const response = await page.goto(address);
+              assert.ok(response?.ok(), 'Home HTTP ' + response?.status());
+              const chooser = page.getByRole('heading', { name: overview });
+              const chooseCaring = page.getByRole('button', { name: action, exact: true });
+              const home = page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link', { name: '홈', exact: true });
+              const today = page.locator('.home-today');
+              const guide = page.getByRole('link', { name: '오늘의 기록 남기기', exact: true });
+              const todayHeading = today.getByRole('heading', { name: saveProfile ? /테스트콩이/ : '우리 집 맞춤 안내' });
+              await chooseCaring.tap();
+              await page.waitForURL(url => url.searchParams.get('stage') === 'caring');
+              await today.getByLabel('아이 애칭').tap();
+              if (saveProfile) {
+                await today.getByLabel('아이 애칭').fill('테스트콩이');
+                await today.getByLabel('아이 생일').fill('2025-08-01');
+                await today.getByRole('button', { name: '저장', exact: true }).tap();
+                await todayHeading.waitFor();
+              }
+              async function inspectHome(after) {
+                await home.tap();
+                await page.waitForURL(url => url.origin === address && url.pathname === '/' && !url.search);
+                await chooser.waitFor();
+                await todayHeading.waitFor();
+                await page.waitForFunction(() => window.scrollY < 5);
+                const result = await page.evaluate(() => {
+                  const chooser = document.querySelector('.home-stage');
+                  const today = document.querySelector('.home-today');
+                  const lastChoice = chooser.querySelector('.stage-options button:last-child');
+                  const footer = document.querySelector('.app-sidebar');
+                  const top = document.querySelector('.app-topbar');
+                  const chooserRect = chooser.getBoundingClientRect();
+                  const choiceRect = lastChoice.getBoundingClientRect();
+                  return {
+                    chooserFirst: chooserRect.top < today.getBoundingClientRect().top,
+                    choicesOnScreen: chooserRect.top >= top.getBoundingClientRect().bottom - 1 &&
+                      choiceRect.bottom <= Math.min(innerHeight, footer.getBoundingClientRect().top) + 1,
+                    width: innerWidth,
+                    height: innerHeight,
+                  };
+                });
+                if (verify) {
+                  assert.ok(result.chooserFirst && result.choicesOnScreen, JSON.stringify(result));
+                  assert.equal(await home.getAttribute('aria-current'), 'page');
+                  assert.equal(await page.evaluate(() => localStorage.getItem('bubumomo-stage')), 'caring');
+                }
+                console.log(verify ? 'LAYOUT_PASS' : 'LAYOUT_BASELINE', engine, saveProfile ? 'saved profile' : 'no profile', after, JSON.stringify(result));
+              }
+              await inspectHome('from caring');
+              if (verify) {
+                await chooseCaring.tap();
+                await guide.tap();
+                await page.waitForURL(url => url.pathname === '/journal');
+                await inspectHome('from journal');
+                for (const [stage, label] of [['curious', '가정위탁에 관심이 있어요'], ['waiting', '위탁 아동을 기다리고 있어요']]) {
+                  await page.getByRole('button', { name: label, exact: true }).tap();
+                  await page.waitForURL(url => url.searchParams.get('stage') === stage);
+                  await home.tap();
+                  await page.waitForURL(url => url.pathname === '/' && !url.search);
+                  await chooser.waitFor();
+                  console.log('LAYOUT_PASS', engine, stage, 'returns Home');
+                }
+              }
+            } finally { await context.close(); }
+          }
+          (async () => {
+            await waitForSite();
+            for (const [engine, browserType] of [['WebKit', webkit], ['Chromium', chromium]]) {
+              const browser = await browserType.launch();
+              try {
+                if (baseline && engine === 'Chromium') {
+                  try { await checkCaring(browser, engine, baseline, false, false); }
+                  catch (error) { console.log('LAYOUT_BASELINE_UNAVAILABLE', error.message); }
+                }
+                await checkCaring(browser, engine, origin, false, true);
+                await checkCaring(browser, engine, origin, true, true);
+              } finally { await browser.close(); }
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
