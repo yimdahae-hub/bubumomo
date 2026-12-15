@@ -63,7 +63,6 @@ export function HomeStage() {
 
   if (!stage) return (
     <>
-      {(hasChildProfile || savedCaring) && <HomeToday />}
       <section className="dashboard-panel home-stage" aria-labelledby="home-stage-title">
         <h2 id="home-stage-title">지금 어떤 상황이신가요?</h2>
         <p className="home-stage-lead">상황을 선택하면 맞는 안내를 바로 확인하실 수 있어요.</p>
@@ -71,6 +70,7 @@ export function HomeStage() {
           {order.map((name) => { const Icon = stages[name].icon; return <button type="button" key={name} onClick={() => choose(name)}><span className="stage-icon"><Icon size={22} aria-hidden="true" /></span><span>{stages[name].ask}</span><ChevronRight size={20} aria-hidden="true" /></button>; })}
         </div>
       </section>
+      {(hasChildProfile || savedCaring) && <HomeToday />}
     </>
   );
 
