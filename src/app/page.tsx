@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { Baby, BookOpen, FileCheck2, HandCoins, HouseHeart, MapPin, Phone, Sprout, WalletCards } from 'lucide-react';
 import { HomeQuestion } from '@/components/home-question';
 import { HomeStage } from '@/components/home-stage';
@@ -16,7 +17,7 @@ export default function Home() {
         <p>가정위탁 가족을 위한 길잡이</p>
       </header>
 
-      <div className="home-stage-area"><HomeStage /></div>
+      <div className="home-stage-area"><Suspense fallback={null}><HomeStage /></Suspense></div>
 
       <div className="dashboard-grid">
         <section className="dashboard-panel" aria-labelledby="policy-search-heading">
