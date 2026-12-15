@@ -1,4 +1,4 @@
-name: Verify the first mobile Home screen
+name: Confirm the deployed mobile Home screen
 on:
   push:
     branches: [test/home-overview-after-caring]
@@ -12,8 +12,7 @@ jobs:
       options: --ipc=host
     timeout-minutes: 8
     env:
-      TEST_APP_URL: http://127.0.0.1:3001
-      BASELINE_APP_URL: https://bubumomo.vercel.app
+      TEST_APP_URL: https://bubumomo.vercel.app
     steps:
       - uses: actions/checkout@v4
         with:
