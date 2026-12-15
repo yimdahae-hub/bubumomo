@@ -6,6 +6,8 @@ import { BookOpen, House, HouseHeart, Landmark, MessageSquareText, NotebookPen, 
 import { brandName, finderName, supportPhone, supportTel } from '@/lib/content';
 import { TextSize } from './text-size';
 
+const homeHref = '/?stage=overview#top';
+
 const destinations = [
   { href: '/', label: '홈', icon: House },
   { href: '/ask', label: finderName, shortLabel: '정책·돌봄', icon: MessageSquareText },
@@ -21,7 +23,7 @@ type BrowserNavigation = {
 
 function Brand({ iconOnly = false }: { iconOnly?: boolean }) {
   return (
-    <Link href="/" className="brand" aria-label={`${brandName} 홈`}>
+    <Link href={homeHref} className="brand" aria-label={`${brandName} 홈`}>
       <span className="brand-icon"><HouseHeart size={23} strokeWidth={1.9} aria-hidden="true" /></span>
       {!iconOnly && <span className="wordmark">{brandName}</span>}
     </Link>
@@ -36,7 +38,7 @@ export function SiteNavigation() {
       <div className="sidebar-brand"><Brand /></div>
       <nav className="app-nav" aria-label="주 메뉴">
         {destinations.map(({ href, label, shortLabel, icon: Icon }) => (
-          <Link key={href} href={href} aria-label={label} aria-current={pathname === href ? 'page' : undefined}>
+          <Link key={href} href={href === '/' ? homeHref : href} aria-label={label} aria-current={pathname === href ? 'page' : undefined}>
             <Icon size={21} strokeWidth={1.85} aria-hidden="true" />
             <span className={shortLabel ? 'nav-label-full' : undefined}>{label}</span>
             {shortLabel && <span className="nav-label-short" aria-hidden="true">{shortLabel}</span>}
