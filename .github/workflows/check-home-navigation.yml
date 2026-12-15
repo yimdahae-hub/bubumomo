@@ -1,0 +1,86 @@
+name: Verify home navigation
+on:
+  push:
+    branches: [test/home-stage-navigation]
+permissions:
+  contents: read
+jobs:
+  browser-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+      - name: Check all home flows
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3001 > /tmp/bubumomo.log 2>&1 &
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { chromium, devices } = require('playwright');
+          const origin = 'http://127.0.0.1:3001';
+          const stages = [
+            ['curious', '가정위탁에 관심이 있어요', '가정위탁 제도 한눈에 보기', '/about'],
+            ['waiting', '위탁 아동을 기다리고 있어요', '연령별 육아길잡이 미리 보기', '/care'],
+            ['caring', '위탁 아동과 같이 지내고 있어요', '오늘의 기록 남기기', '/journal'],
+          ];
+          (async () => {
+            for (let n = 0; n < 20; n++) {
+              try {
+                if ((await fetch(origin)).ok) break;
+              } catch {}
+              if (n === 19) throw new Error('Next did not start');
+              await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            const browser = await chromium.launch();
+            try {
+              for (const [device, setup] of [['desktop', { viewport: { width: 1366, height: 850 } }], ['mobile', devices['iPhone 13']]]) {
+                const context = await browser.newContext(setup);
+                try {
+                  const page = await context.newPage();
+                  page.setDefaultTimeout(10000);
+                  const menu = page.getByRole('navigation', { name: '주 메뉴' });
+                  const home = menu.getByRole('link', { name: '홈', exact: true });
+                  const chooser = page.getByRole('heading', { name: '지금 어떤 상황이신가요?' });
+                  async function checkHome() {
+                    await home.click();
+                    await page.waitForURL(url => url.pathname === '/' && url.searchParams.get('stage') === 'overview' && url.hash === '#top');
+                    await chooser.waitFor({ state: 'visible' });
+                    assert.equal(await home.getAttribute('aria-current'), 'page');
+                    await page.waitForFunction(() => window.scrollY < 5);
+                  }
+                  await page.goto(origin);
+                  for (const [stage, button, guide, path] of stages) {
+                    const select = page.getByRole('button', { name: button, exact: true });
+                    await select.click();
+                    await page.waitForURL(url => url.searchParams.get('stage') === stage);
+                    await page.getByRole('link', { name: guide, exact: true }).waitFor();
+                    await checkHome();
+                    assert.equal(await page.evaluate(() => localStorage.getItem('bubumomo-stage')), stage);
+                    await select.click();
+                    await page.getByRole('link', { name: guide, exact: true }).click();
+                    await page.waitForURL(url => url.pathname === path);
+                    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+                    await checkHome();
+                    console.log(device, stage, 'Home both from the stage and from', path);
+                  }
+                  for (const path of ['/ask', '/about', '/care', '/journal', '/centers']) {
+                    await page.goto(origin + path);
+                    await checkHome();
+                    console.log(device, 'Home from a direct visit to', path);
+                  }
+                } finally { await context.close(); }
+              }
+            } finally { await browser.close(); }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
