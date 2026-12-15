@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ChevronRight, HeartHandshake, Hourglass, Search } from 'lucide-react';
 import { loadJournalProfile } from '@/lib/journal-storage';
@@ -37,9 +37,12 @@ const next = { curious: { to: 'waiting', label: '신청했어요' }, waiting: { 
 /** Carers come at three points of the same road. The home asks once and then puts what that point needs first. */
 export function HomeStage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { setDraft } = useQuestionDraft();
   const [ready, setReady] = useState(false);
-  const [stage, setStage] = useState<Stage>();
+  const [savedStage, setSavedStage] = useState<Stage>();
+  const stageParam = searchParams.get('stage');
+  const stage = stageParam === 'overview' ? undefined : order.find((name) => name === stageParam) ?? savedStage;
 
   useEffect(() => {
     let saved: string | null = null;
@@ -47,24 +50,28 @@ export function HomeStage() {
     const chosen = order.find((name) => name === saved);
     // A carer who already saved a child's details is living with the child, whatever was chosen before.
     loadJournalProfile().then((profile) => Boolean(profile.nickname || profile.arrival || profile.birthday), () => false)
-      .then((hasChild) => { setStage(hasChild ? 'caring' : chosen); setReady(true); });
+      .then((hasChild) => { setSavedStage(hasChild ? 'caring' : chosen); setReady(true); });
   }, []);
 
   function choose(chosen?: Stage) {
     try { if (chosen) localStorage.setItem(key, chosen); else localStorage.removeItem(key); } catch { /* keep for this visit */ }
-    setStage(chosen);
+    setSavedStage(chosen);
+    window.history.pushState(null, '', `/?stage=${chosen ?? 'overview'}`);
   }
 
   if (!ready) return null;
 
   if (!stage) return (
-    <section className="dashboard-panel home-stage" aria-labelledby="home-stage-title">
-      <h2 id="home-stage-title">지금 어떤 상황이신가요?</h2>
-      <p className="home-stage-lead">처음에 선택하시면 적합한 안내를 바로 확인하실 수 있어요.</p>
-      <div className="stage-options">
-        {order.map((name) => { const Icon = stages[name].icon; return <button type="button" key={name} onClick={() => choose(name)}><span className="stage-icon"><Icon size={22} aria-hidden="true" /></span><span>{stages[name].ask}</span><ChevronRight size={20} aria-hidden="true" /></button>; })}
-      </div>
-    </section>
+    <>
+      {savedStage === 'caring' && <HomeToday />}
+      <section className="dashboard-panel home-stage" aria-labelledby="home-stage-title">
+        <h2 id="home-stage-title">지금 어떤 상황이신가요?</h2>
+        <p className="home-stage-lead">처음에 선택하시면 적합한 안내를 바로 확인하실 수 있어요.</p>
+        <div className="stage-options">
+          {order.map((name) => { const Icon = stages[name].icon; return <button type="button" key={name} onClick={() => choose(name)}><span className="stage-icon"><Icon size={22} aria-hidden="true" /></span><span>{stages[name].ask}</span><ChevronRight size={20} aria-hidden="true" /></button>; })}
+        </div>
+      </section>
+    </>
   );
 
   const current = stages[stage];
