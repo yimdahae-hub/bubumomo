@@ -1,0 +1,118 @@
+name: Check reliable Home navigation
+on:
+  push:
+    branches: [test/reliable-home-navigation]
+permissions:
+  contents: read
+jobs:
+  mobile-home:
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --ipc=host
+    timeout-minutes: 8
+    env:
+      TEST_APP_URL: http://127.0.0.1:3001
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare app
+        if: env.TEST_APP_URL == 'http://127.0.0.1:3001'
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 3001 > /tmp/bubumomo.log 2>&1 &
+      - name: Tap Home in mobile WebKit and Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/bubumomo-home"
+          cd "$RUNNER_TEMP/bubumomo-home"
+          npm init -y >/dev/null
+          npm install --no-save playwright@1.66.0
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { chromium, webkit, devices } = require('playwright');
+          const origin = process.env.TEST_APP_URL;
+          const stages = [
+            ['curious', '가정위탁에 관심이 있어요', '가정위탁 제도 한눈에 보기', '/about'],
+            ['waiting', '위탁 아동을 기다리고 있어요', '연령별 육아길잡이 미리 보기', '/care'],
+            ['caring', '위탁 아동과 같이 지내고 있어요', '오늘의 기록 남기기', '/journal'],
+          ];
+          const engines = [['WebKit', webkit], ['Chromium', chromium]];
+          async function waitForSite() {
+            for (let attempt = 0; attempt < 20; attempt++) {
+              try {
+                if ((await fetch(origin, { signal: AbortSignal.timeout(5000) })).ok) return;
+              } catch {}
+              await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            throw new Error('App unavailable at ' + origin);
+          }
+          (async () => {
+            await waitForSite();
+            for (const [engine, browserType] of engines) {
+              const browser = await browserType.launch();
+              try {
+                for (const [stage, action, help, path] of stages) {
+                  const context = await browser.newContext(devices['iPhone 13']);
+                  await context.addInitScript(() => {
+                    if (localStorage.getItem('bubumomo-stage') === null) {
+                      localStorage.setItem('bubumomo-stage', 'waiting');
+                    }
+                  });
+                  const page = await context.newPage();
+                  page.setDefaultTimeout(11000);
+                  try {
+                    const response = await page.goto(origin, { waitUntil: 'domcontentloaded' });
+                    assert.ok(response?.ok(), 'Home HTTP ' + response?.status());
+                    assert.ok(await page.evaluate(() => matchMedia('(max-width: 760px)').matches));
+                    const home = page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link', { name: '홈', exact: true });
+                    const chooser = page.getByRole('heading', { name: '지금 어떤 상황이신가요?' });
+                    const select = page.getByRole('button', { name: action, exact: true });
+                    const guide = page.getByRole('link', { name: help, exact: true });
+                    const isRoot = url => url.origin === origin && url.pathname === '/' && !url.search;
+                    await chooser.waitFor();
+                    assert.equal(await home.getAttribute('href'), '/#top');
+                    await page.route(url => url.origin === origin && url.pathname === '/' && url.searchParams.has('_rsc'), route => route.abort());
+                    async function checkHome(link) {
+                      await Promise.all([
+                        page.waitForRequest(request => request.isNavigationRequest() && isRoot(new URL(request.url()))),
+                        link.tap(),
+                      ]);
+                      await page.waitForURL(isRoot);
+                      await chooser.waitFor();
+                      await page.waitForFunction(() => scrollY < 5);
+                      assert.equal(await home.getAttribute('aria-current'), 'page');
+                      assert.equal(await page.evaluate(() => localStorage.getItem('bubumomo-stage')), stage);
+                    }
+                    await select.tap();
+                    await page.waitForURL(url => url.searchParams.get('stage') === stage);
+                    await guide.waitFor();
+                    await checkHome(home);
+                    if (stage === 'caring') await page.getByRole('heading', { name: '우리 집 맞춤 안내' }).waitFor();
+                    console.log('HOME_PASS', engine, stage, 'from stage');
+                    await select.tap();
+                    await guide.tap();
+                    await page.waitForURL(url => url.pathname === path);
+                    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+                    await checkHome(home);
+                    console.log('HOME_PASS', engine, stage, 'from', path);
+                    await select.tap();
+                    await guide.waitFor();
+                    await checkHome(page.getByRole('banner').getByRole('link', { name: '부부모모 홈' }));
+                    console.log('HOME_PASS', engine, stage, 'via brand');
+                    if (stage === 'curious') {
+                      await page.goto(origin + '/ask', { waitUntil: 'domcontentloaded' });
+                      await checkHome(home);
+                      console.log('HOME_PASS', engine, 'from', '/ask');
+                    }
+                  } finally { await context.close(); }
+                }
+              } finally { await browser.close(); }
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
