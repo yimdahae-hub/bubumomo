@@ -1,4 +1,4 @@
-name: Verify live mobile home navigation
+name: Verify live home in mobile Safari and Chrome
 on:
   push:
     branches: [test/home-stage-navigation]
@@ -12,16 +12,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Check live Vercel site in mobile Chromium
+      - name: Check live Vercel site on mobile browsers
         run: |
           mkdir -p "$RUNNER_TEMP/bubumomo-live"
           cd "$RUNNER_TEMP/bubumomo-live"
           npm init -y >/dev/null
           npm install --no-save playwright
-          npx playwright install chromium
+          npx playwright install --with-deps webkit chromium
           node <<'NODE'
           const assert = require('node:assert/strict');
-          const { chromium, devices } = require('playwright');
+          const { chromium, devices, webkit } = require('playwright');
           const origin = 'https://bubumomo.vercel.app';
           const stages = [
             { id: 'curious', button: '가정위탁에 관심이 있어요', guide: '가정위탁 제도 한눈에 보기', path: '/about' },
@@ -29,50 +29,53 @@ jobs:
             { id: 'caring', button: '위탁 아동과 같이 지내고 있어요', guide: '오늘의 기록 남기기', path: '/journal' },
           ];
           (async () => {
-            const browser = await chromium.launch();
             const results = [];
+            for (const [name, engine] of [['WebKit', webkit], ['Chromium', chromium]]) {
+            const browser = await engine.launch();
             try {
               for (const stage of stages) {
                 const context = await browser.newContext(devices['iPhone 13']);
+                await context.addInitScript(() => { if (!localStorage.getItem('bubumomo-stage')) localStorage.setItem('bubumomo-stage', 'waiting'); });
                 try {
                   const page = await context.newPage();
                   page.setDefaultTimeout(12000);
-                  const response = await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 20000 });
+                  const response = await page.goto(origin + '/?stage=overview', { waitUntil: 'domcontentloaded', timeout: 20000 });
                   assert.ok(response?.ok(), 'Production home HTTP ' + response?.status());
                   assert.equal(new URL(page.url()).origin, origin, 'Unexpected redirect from production');
                   const viewport = await page.evaluate(() => ({ width: innerWidth, mobile: matchMedia('(max-width: 760px)').matches }));
                   assert.ok(viewport.mobile, 'Mobile layout media query should match');
-                  console.log('LIVE_MOBILE', stage.id, 'HTTP', response.status(), 'viewport', viewport.width);
+                  console.log('LIVE_MOBILE', name, stage.id, 'HTTP', response.status(), 'viewport', viewport.width);
                   const select = page.getByRole('button', { name: stage.button, exact: true });
                   const chooser = page.getByRole('heading', { name: '지금 어떤 상황이신가요?' });
                   const home = page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link', { name: '홈', exact: true });
                   const guide = page.getByRole('link', { name: stage.guide, exact: true });
                   async function returnHome() {
-                    await home.click();
+                    await home.tap();
                     await page.waitForURL(url => url.origin === origin && url.pathname === '/' && url.searchParams.get('stage') === 'overview');
                     await chooser.waitFor({ state: 'visible' });
                     await page.waitForFunction(() => scrollY < 5);
                     assert.equal(await home.getAttribute('aria-current'), 'page');
                     assert.equal(await page.evaluate(() => localStorage.getItem('bubumomo-stage')), stage.id);
                   }
-                  await select.click();
+                  await select.tap();
                   await page.waitForURL(url => url.searchParams.get('stage') === stage.id);
                   await guide.waitFor({ state: 'visible' });
                   await returnHome();
-                  console.log('LIVE_PASS', stage.id, 'stage guide → Home');
-                  await select.click();
-                  await guide.click();
+                  console.log('LIVE_PASS', name, stage.id, 'stage guide → Home');
+                  await select.tap();
+                  await guide.tap();
                   await page.waitForURL(url => url.pathname === stage.path);
                   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
                   await returnHome();
-                  console.log('LIVE_PASS', stage.id, stage.path + ' → Home');
+                  console.log('LIVE_PASS', name, stage.id, stage.path + ' → Home');
                   results.push(true);
                 } catch (error) {
-                  console.error('LIVE_FAIL', stage.id, error.message);
+                  console.error('LIVE_FAIL', name, stage.id, error.message);
                   results.push(false);
                 } finally { await context.close(); }
               }
             } finally { await browser.close(); }
+            }
             assert.ok(results.every(Boolean), 'One or more live mobile scenarios failed');
           })().catch(error => { console.error(error); process.exitCode = 1; });
           NODE
