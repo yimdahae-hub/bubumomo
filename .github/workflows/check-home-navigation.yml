@@ -1,4 +1,4 @@
-name: Check reliable Home navigation
+name: Check live Home navigation
 on:
   push:
     branches: [test/reliable-home-navigation]
@@ -12,7 +12,7 @@ jobs:
       options: --ipc=host
     timeout-minutes: 8
     env:
-      TEST_APP_URL: http://127.0.0.1:3001
+      TEST_APP_URL: https://bubumomo.vercel.app
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,11 +44,12 @@ jobs:
           ];
           const engines = [['WebKit', webkit], ['Chromium', chromium]];
           async function waitForSite() {
-            for (let attempt = 0; attempt < 20; attempt++) {
+            for (let attempt = 0; attempt < 45; attempt++) {
               try {
-                if ((await fetch(origin, { signal: AbortSignal.timeout(5000) })).ok) return;
+                const response = await fetch(origin, { signal: AbortSignal.timeout(5000), cache: 'no-store' });
+                if (response.ok && (await response.text()).includes('href="/#top"')) return;
               } catch {}
-              await new Promise(resolve => setTimeout(resolve, 500));
+              await new Promise(resolve => setTimeout(resolve, 1000));
             }
             throw new Error('App unavailable at ' + origin);
           }
